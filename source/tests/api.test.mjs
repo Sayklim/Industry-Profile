@@ -86,6 +86,10 @@ r = await ed.req("POST", "profiles", PROFILE); ok(r.s == 201 || r.s == 200, "edi
 const p1 = r.j; ok(p1.id && p1.rev == 1 && p1.updatedBy == edId && !("extraKey" in p1), "stored with rev, updatedBy; unknown keys dropped");
 r = await ed.req("PUT", "profiles/" + p1.id, { ...PROFILE, employees: "130", rev: 1 }); ok(r.s == 200 && r.j.rev == 2 && r.j.employees == "130", "editor updates with rev");
 r = await adm.req("PUT", "profiles/" + p1.id, { ...PROFILE, employees: "140", rev: 1 }); ok(r.s == 409 && r.j.error == "conflict" && r.j.current.rev == 2, "stale rev gives 409 conflict");
+for (const rev of [undefined, null, "2", 0, 1.5]) {
+  r = await adm.req("PUT", "profiles/" + p1.id, { ...PROFILE, employees: "150", rev }); ok(r.s == 400 && r.j.error == "invalid" && r.j.fields[0][0] == "rev", "update without a valid rev refused: " + JSON.stringify(rev));
+}
+r = await adm.req("GET", "profiles/" + p1.id); ok(r.j.rev == 2 && r.j.employees == "130", "refused updates change nothing");
 r = await ed.req("DELETE", "profiles/" + p1.id); ok(r.s == 403, "editor cannot delete");
 r = await vw.req("GET", "names?ids=" + edId); ok(r.s == 200 && r.j[edId] == "Editor One", "signed-in user sees names");
 r = await adm.req("PUT", "profiles/" + seedId, { ...(await anon.req("GET", "profiles/" + seedId)).j, signer: "S", signerRole: "R", consent: true, rev: seedRev });

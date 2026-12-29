@@ -55,9 +55,11 @@ export class ProfilesController {
   async update(@Param("id") id: string, @Body() body: any, @CurrentUser() me: Me, @Req() req: Request) {
     const cur = ID_RE.test(id) ? await this.db.profile.findUnique({ where: { id } }) : null;
     if (!cur) throw new ApiError(404, "not_found");
-    const p = await this.check(body, toOut(cur));
+    // Without the version the caller started from, a save could silently overwrite someone else's changes.
     const base = body?.rev;
-    if (base != null && Number(base) !== cur.rev) throw new ApiError(409, "conflict", { current: toOut(cur) });
+    if (!Number.isInteger(base) || base < 1) throw new ApiError(400, "invalid", { fields: [["rev", "is required"]] });
+    const p = await this.check(body, toOut(cur));
+    if (base !== cur.rev) throw new ApiError(409, "conflict", { current: toOut(cur) });
     // The where on rev makes the check and the write one step, so two saves cannot both win.
     const n = await this.db.profile.updateMany({ where: { id, rev: cur.rev }, data: { data: JSON.stringify({ ...p, updatedBy: me.id }), ...this.cols(p), rev: { increment: 1 }, updatedBy: me.id } });
     if (!n.count) throw new ApiError(409, "conflict");
