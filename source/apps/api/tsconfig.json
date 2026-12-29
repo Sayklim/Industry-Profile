@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "module": "nodenext", "moduleResolution": "nodenext", "resolvePackageJsonExports": true, "target": "ES2023",
+    "lib": ["ES2023"], "types": ["node", "multer"],
+    "strict": true, "strictPropertyInitialization": false, "noImplicitAny": true,
+    "experimentalDecorators": true, "emitDecoratorMetadata": true, "esModuleInterop": true, "skipLibCheck": true,
+    "outDir": "dist", "rootDir": "src", "sourceMap": false, "declaration": false, "incremental": false
+  },
+  "include": ["src"]
+}

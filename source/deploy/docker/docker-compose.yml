@@ -1,0 +1,67 @@
+# Route C: the app, MariaDB and Redis in Docker. Run in this folder:  docker compose up -d
+# First copy .env.example to .env here and set the three passwords (letters and digits only).
+# The app files are the unzipped folder two levels up (../..); they are mounted read-only, so no image is built.
+name: industry-directory
+services:
+  # Gives the app's user (uid 1000) write access to the data volume, then stops.
+  init:
+    image: node:26-trixie-slim
+    user: "0:0"
+    command: ["chown", "-R", "1000:1000", "/data"]
+    volumes:
+      - appdata:/data
+  app:
+    image: node:26-trixie-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "dist/main.js"]
+    user: "1000:1000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_URL: mysql://industry:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:3306/industry_directory
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379
+      DATA_DIR: /data
+      PUBLIC_READ: ${PUBLIC_READ:-true}
+      TRUST_PROXY: "1"
+      AUTO_MIGRATE: "true"
+      SEED_ON_FIRST_START: ${SEED_ON_FIRST_START:-false}
+    volumes:
+      - ../..:/app:ro
+      - appdata:/data
+    ports:
+      # Only this server can reach the app; Plesk's nginx (Docker Proxy Rules) or Apache passes visitors to it.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      init: { condition: service_completed_successfully }
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: industry_directory
+      MARIADB_USER: industry
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_CHARACTER_SET: utf8mb4
+      MARIADB_COLLATE: utf8mb4_unicode_ci
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    # No ports: only the app container can reach Redis.
+volumes:
+  appdata:
+  dbdata:
+  redisdata:

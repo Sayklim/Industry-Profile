@@ -1,0 +1,119 @@
+{
+ "exported": "2026-12-24",
+ "source": "claude.ai artifact database (profiles, site, news). Logos and product images are not included.",
+ "profiles": [
+  {
+   "id": "pmxyjtyzrg8df",
+   "data": {
+    "capacity": [],
+    "city": "Adama",
+    "name": "Hanku",
+    "products": [],
+    "region": "ኦሮሚያ ክልል",
+    "sector": "ምግብና መጠጥ",
+    "size": "ከፍተኛ",
+    "updated": 1797934588263
+   }
+  },
+  {
+   "id": "pmxyrzxb5gx8d",
+   "data": {
+    "capacity": [
+     {
+      "actual": "500",
+      "installed": "1000",
+      "product": "Oil",
+      "unit": "Litter "
+     }
+    ],
+    "city": "Adama",
+    "consent": true,
+    "name": "Adama",
+    "products": [
+     {
+      "name": "Textile "
+     }
+    ],
+    "region": "ኦሮሚያ ክልል",
+    "sector": "ምግብና መጠጥ",
+    "signer": "Mike",
+    "signerRole": "Db Admin",
+    "size": "መካከለኛ",
+    "updated": 1798026506865
+   }
+  },
+  {
+   "id": "pmxzyaddtblth",
+   "data": {
+    "capacity": [],
+    "city": "",
+    "consent": true,
+    "name": "Abc",
+    "products": [],
+    "region": "አዲስ አበባ ከተማ አስተዳደር",
+    "sector": "ጨርቃጨርቅና አልባሳት",
+    "signer": "Mike",
+    "signerRole": "Db admin",
+    "size": "ከፍተኛ",
+    "updated": 1798026624729
+   }
+  }
+ ],
+ "site": [
+  {
+   "id": "home",
+   "data": {
+    "about": {
+     "am": "",
+     "en": ""
+    },
+    "aboutT": {
+     "am": "ስለ ማውጫው",
+     "en": "About the directory"
+    },
+    "brand": {
+     "am": "የኬሚካል ኢንዱስትሪ ፕሮፋይል",
+     "en": "Industry directory"
+    },
+    "hero": {
+     "am": "የኬሚካል ኢንዱስትሪዎች ፕሮፋይል",
+     "en": "Manufacturing industry Profile"
+    },
+    "how": {
+     "am": "እንዴት ይሠራል",
+     "en": "How it works"
+    },
+    "s1": {
+     "am": "ይመዝግቡ",
+     "en": "Register"
+    },
+    "s1d": {
+     "am": "የድርጅቱን መረጃ በቅጹ ይሙሉ።",
+     "en": "Fill in the company form."
+    },
+    "s2": {
+     "am": "ያዘምኑ",
+     "en": "Update"
+    },
+    "s2d": {
+     "am": "መረጃ ሲቀየር ፕሮፋይሉን ያስተካክሉ።",
+     "en": "Edit the profile when things change."
+    },
+    "s3": {
+     "am": "ያግኙ",
+     "en": "Discover"
+    },
+    "s3d": {
+     "am": "በዘርፍ፣ በክልልና በስም ይፈልጉ።",
+     "en": "Search by sector, region or name."
+    },
+    "sub": {
+     "am": "የድርጅቶችን ምርት፣ የማምረት አቅም፣ ገበያና አድራሻ ይፈልጉ፣ ይመዝግቡ፣ ያዘምኑ።",
+     "en": "Find, register and update each company's products, capacity, markets and contacts."
+    },
+    "updated": 1798026236545
+   }
+  }
+ ],
+ "news": []
+}

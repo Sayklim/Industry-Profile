@@ -1,0 +1,10 @@
+# Route B (systemd service). Paste into Plesk: Websites & Domains > (your domain) > Hosting & DNS > Apache & nginx Settings
+# > "Additional directives for HTTPS" (and the same in "Additional directives for HTTP" if HTTP is not redirected).
+# Change 3000 if you changed PORT in .env.
+
+ProxyPreserveHost On
+ProxyTimeout 120
+RequestHeader set X-Forwarded-Proto "https"
+ProxyPass /.well-known/acme-challenge/ !
+ProxyPass / http://127.0.0.1:3000/
+ProxyPassReverse / http://127.0.0.1:3000/

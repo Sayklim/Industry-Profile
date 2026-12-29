@@ -1,0 +1,21 @@
+{
+  "name": "industry-directory-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.0.0",
+    "mysql2": "^3.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "*"
+  }
+}

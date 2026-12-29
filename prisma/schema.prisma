@@ -1,0 +1,123 @@
+// Industry directory (የኢንዱስትሪ ማውጫ) database. MySQL 8 or MariaDB 10.6+, utf8mb4. Times are UTC.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  admin
+  editor
+  viewer
+}
+
+model User {
+  id           String    @id @db.VarChar(32)
+  username     String    @unique @db.VarChar(64)
+  name         String    @db.VarChar(120)
+  email        String?   @db.VarChar(190)
+  role         Role      @default(viewer)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  mustChange   Boolean   @default(false) @map("must_change")
+  active       Boolean   @default(true)
+  /// Raised on password change, reset or role change: every older session of this user stops working.
+  sessionGen   Int       @default(1) @map("session_gen")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  lastLoginAt  DateTime? @map("last_login_at")
+
+  @@map("users")
+}
+
+/// A company profile. `data` holds the whole record as JSON (the shape the web app uses);
+/// name, sector, region and city are copied out so they can be queried with plain SQL.
+model Profile {
+  id        String   @id @db.VarChar(64)
+  data      String   @db.MediumText
+  name      String   @default("") @db.VarChar(255)
+  sector    String   @default("") @db.VarChar(190)
+  region    String   @default("") @db.VarChar(190)
+  city      String   @default("") @db.VarChar(190)
+  /// Version number for safe concurrent edits: a save must name the version it started from.
+  rev       Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  createdBy String?  @map("created_by") @db.VarChar(32)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by") @db.VarChar(32)
+
+  @@index([sector])
+  @@index([region])
+  @@index([updatedAt])
+  @@map("profiles")
+}
+
+/// Site content (CMS): ids home, sector, region.
+model SiteDoc {
+  id        String   @id @db.VarChar(64)
+  data      String   @db.MediumText
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by") @db.VarChar(32)
+
+  @@map("site")
+}
+
+/// Announcements.
+model News {
+  id        String   @id @db.VarChar(64)
+  data      String   @db.MediumText
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by") @db.VarChar(32)
+
+  @@map("news")
+}
+
+/// A counter per collection, raised on every change, so open pages know when to reload.
+model Revision {
+  coll String @id @db.VarChar(32)
+  rev  Int    @default(0)
+
+  @@map("revisions")
+}
+
+/// Uploaded images (logos, product pictures). Files live in the data folder, not in the web root.
+model Upload {
+  id        String   @id @db.VarChar(40)
+  mime      String   @db.VarChar(40)
+  size      Int
+  createdAt DateTime @default(now()) @map("created_at")
+  createdBy String?  @map("created_by") @db.VarChar(32)
+
+  @@map("uploads")
+}
+
+/// Who changed what and when.
+model AuditLog {
+  id     Int      @id @default(autoincrement())
+  at     DateTime @default(now())
+  userId String?  @map("user_id") @db.VarChar(32)
+  action String   @db.VarChar(40)
+  coll   String?  @db.VarChar(32)
+  docId  String?  @map("doc_id") @db.VarChar(64)
+  detail String?  @db.VarChar(255)
+  ip     String?  @db.VarChar(45)
+
+  @@index([at])
+  @@map("audit_log")
+}
+
+/// Sessions and sign-in counters when Redis is not used (REDIS_URL empty). Expired rows are removed every few minutes.
+model KvEntry {
+  k   String   @id @db.VarChar(191)
+  v   String   @db.Text
+  exp DateTime @db.DateTime(3)
+
+  @@index([exp])
+  @@map("kv_store")
+}

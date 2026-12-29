@@ -1,0 +1,20 @@
+{
+  "name": "industry-directory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "የኢንዱስትሪ ማውጫ (Industry directory): Next.js + NestJS + MySQL/Prisma + Redis",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build -w @idx/shared && npm run build -w @idx/api && npm run build -w @idx/web",
+    "test:api": "node tests/api.test.mjs",
+    "test:ui": "node tests/ui.test.cjs",
+    "package": "bash scripts/make-package.sh"
+  }
+}

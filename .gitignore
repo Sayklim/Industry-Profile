@@ -1,0 +1,22 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data and uploads
+data/
+
+# Build and dependency outputs
+node_modules/
+dist/
+web/
+source/**/dist/
+source/**/.next/
+source/**/out/
+source/**/node_modules/
+source/**/tsconfig.tsbuildinfo
+
+# Generated release archives and disposable snapshots
+release/
+server/build/
+*.zip

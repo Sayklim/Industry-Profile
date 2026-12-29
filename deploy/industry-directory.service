@@ -1,0 +1,27 @@
+[Unit]
+Description=Industry directory (Node.js)
+After=network-online.target mariadb.service mysql.service redis-server.service redis.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=industry
+Group=industry
+WorkingDirectory=/opt/industry-directory
+EnvironmentFile=/opt/industry-directory/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/industry-directory/dist/main.js
+Restart=on-failure
+RestartSec=10
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/industry-directory/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
