@@ -2,22 +2,22 @@
 
 ## Session Information
 - Session ID: 2026-12-29-002
-- Last Updated: 2026-12-29
+- Last Updated: 2026-12-30
 - Current Branch: master
-- Last Verified Commit: abbc63a (TASK-015), followed by a documentation-only commit
+- Last Verified Commit: 1bbcbbe (all CI jobs passed, run 52613283939)
 - Current Stage: Stage 2 — Architecture and Project Restructuring
-- Overall Progress: 13 of 43 tasks completed, 2 under review
+- Overall Progress: 14 of 43 tasks completed, 1 under review
 
 ## Project State
 - Build: PASS (shared, API, web)
 - Tests (final run): config 18/18, API 118/118, UI 56/56, restore drill 10/10, web typecheck PASS, `npm audit` 0
 - Database: no schema migration added
 - Deployment: nothing was deployed. `release/` and the root deployment copy still hold the OLD code and
-  dependencies until a new package is built on Linux x64.
+  dependencies. The new package is the `package` artifact of the CI run (kept 14 days).
 
 ## Task Status (TASK-001 to TASK-015)
-- Completed: 001–011, 013, 015
-- Under Review: 012 (package build not run), 014 (CI workflow not run)
+- Completed: 001–013, 015
+- Under Review: 014 (branch protection not set)
 
 ## Behavior Changes To Announce
 - `PUT /api/profiles/{id}` requires `rev`.
@@ -26,10 +26,8 @@
 
 ## Outstanding Problems
 - Remote: https://github.com/Sayklim/Industry-Profile (PUBLIC; the owner accepted the exposure on 2026-12-30).
-- CI run 52613283939: tests and audit passed. Branch protection is not yet confirmed.
-- CI warns that `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated Node 20.
-- `make-package.sh` has not run on Linux. On Windows (Git Bash) it passed every step before `zip`, which is missing,
-  and the staged folder passed the smoke test. `source/release/` holds Windows binaries: do not deploy it.
+- `master` has no branch protection.
+- The local `source/release/` holds Windows binaries from a trial packaging run: do not deploy it.
 - Transitive dependencies of the package are not locked (ARTIFACT_POLICY.md).
 - CSP still allows `unsafe-inline` (D-007).
 - Not tested: real browsers, reverse proxy, Docker, Plesk, systemd.
@@ -39,9 +37,9 @@
 
 ## Next Execution Steps
 1. Require the CI checks in branch protection for `master` (repository owner).
-2. Download the `package` artifact of the CI run (built on Linux x64, kept 14 days) and check it on the target
-   server before replacing the old one.
-3. Then TASK-012 and TASK-014 can be marked Completed.
+2. Then TASK-014 can be marked Completed.
+3. Download the `package` artifact of the latest CI run and check it on the target server. Back up the database
+   and `data/uploads` before replacing the old version.
 4. Next in the backlog: TASK-016 (not started; this run was limited to TASK-015).
 
 ## Resume Instructions

@@ -42,9 +42,9 @@ jobs:
         image: redis:7-alpine
         ports: ["6379:6379"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24", cache: npm, cache-dependency-path: source/package-lock.json }
       - run: npm ci
       - run: npm run build
@@ -69,9 +69,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
       - run: npm audit --omit=dev --audit-level=moderate
 
@@ -89,10 +89,10 @@ jobs:
           --health-cmd "mariadb-admin ping -h 127.0.0.1"
           --health-interval 5s --health-timeout 5s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       # The oldest supported runtime line.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "22", cache: npm, cache-dependency-path: source/package-lock.json }
       - run: npm ci
       - run: npm run package
@@ -102,7 +102,7 @@ jobs:
           node tests/run.mjs package "$RUNNER_TEMP/pkg/industry-directory-node"
         env: { TEST_DATABASE_URL: "mysql://root@127.0.0.1:3306/idx_test" }
       # Runs only if the smoke test passed. The path is from the repository root, not from `source`.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package
           path: source/release/industry-directory-node-*.zip

@@ -454,7 +454,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 2 — Architecture and Project Restructuring
 - **Priority:** P2
 - **Related Audit Finding:** ARCH-001
-- **Status:** Under Review (package build not yet run on Linux)
+- **Status:** Completed
 
 **Objective:** Eliminate ambiguity about canonical source and generated artifacts.
 
@@ -534,7 +534,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 2 — Architecture and Project Restructuring
 - **Priority:** P1
 - **Related Audit Findings:** Missing CI/CD gap; DEP-002
-- **Status:** Under Review (workflow not yet run on a CI server)
+- **Status:** Under Review (CI passes; branch protection not yet set)
 
 **Objective:** Prevent regressions through reproducible automated verification.
 

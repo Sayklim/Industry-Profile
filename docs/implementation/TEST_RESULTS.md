@@ -104,5 +104,6 @@ Same environment as the TASK-002 completion. Counts are those recorded when each
 | TASK-015 | Response shapes, error shapes, OpenAPI routes (29 before and after) | config 18/18; API 118/118; UI 56/56 |
 | TASK-012 (follow-up) | `make-package.sh` in Git Bash on Windows; smoke test on a copy of the staged folder without `data/` | All steps before `zip` passed; `zip` is not installed, so no archive. Smoke 5/5. Linux build NOT run |
 | TASK-014 (first CI run, 1bbcbbe) | GitHub Actions run 52613283939, Ubuntu 24.04 | Passed: build, web typecheck, config/API/page checks and Redis API checks on MariaDB 11.4 and MySQL 8.4; restore drill on MariaDB; dependency audit |
+| TASK-012, 014 (same run) | `npm run package` on Linux x64, then smoke test of the unzipped package on Node 22 | Passed; 54.5 MB package artifact saved |
 
 **Not covered anywhere:** real browsers, a real reverse proxy, Docker, Plesk, systemd. Redis and MySQL 8.4 are covered in CI only.
