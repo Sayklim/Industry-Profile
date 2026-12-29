@@ -37,7 +37,8 @@
 
 ## Next Execution Steps
 1. Push to GitHub and run CI; fix what the first run shows. Require the checks in branch protection.
-2. Build the package on Linux x64 (CI does this) and check it on the target server before replacing the old one.
+2. Download the `package` artifact of the CI run (built on Linux x64, kept 14 days) and check it on the target
+   server before replacing the old one.
 3. Then TASK-012 and TASK-014 can be marked Completed.
 4. Next in the backlog: TASK-016 (not started; this run was limited to TASK-015).
 

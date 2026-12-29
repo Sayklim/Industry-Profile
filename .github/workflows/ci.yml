@@ -101,3 +101,10 @@ jobs:
           unzip -q release/industry-directory-node-*.zip -d "$RUNNER_TEMP/pkg"
           node tests/run.mjs package "$RUNNER_TEMP/pkg/industry-directory-node"
         env: { TEST_DATABASE_URL: "mysql://root@127.0.0.1:3306/idx_test" }
+      # Runs only if the smoke test passed. The path is from the repository root, not from `source`.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: source/release/industry-directory-node-*.zip
+          if-no-files-found: error
+          retention-days: 14
