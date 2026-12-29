@@ -3,54 +3,53 @@
 ## Session Information
 - Session ID: 2026-12-29-001
 - Last Updated: 2026-12-29
-- Current Branch: Unavailable — no Git repository detected
-- Last Verified Commit: None
+- Current Branch: master
+- Last Verified Commit: d731a01
 - Current Stage: Stage 0 — Preparation and Baseline
-- Overall Progress: 0 of 43 tasks (0%)
+- Overall Progress: 1 of 43 tasks (2%)
 
 ## Project State
-- Application Status: Planning complete; implementation not started
+- Application Status: Baseline established; implementation has not started
 - Build Status: Previously verified; full build passed with a valid build-time DATABASE_URL
 - Test Status: Existing 75 API and 56 JSDOM suites were not rerun in this session
 - Database Status: No database or migration changes made
-- Environment Status: Windows workspace; no Git executable repository detected
+- Environment Status: Windows workspace; local Git repository initialized
 
 ## Completed During This Session
-- Task IDs: None
+- Task IDs: TASK-001
 - Changes Implemented:
   - Initialized execution-document structure.
   - Added a root `.gitignore` protecting `.env`, runtime data, dependencies and generated build/release artifacts.
+  - Created baseline commit d731a01 and tag baseline-2026-12-29.
 - Verification Results:
-  - Git baseline verification is blocked because the workspace is not a Git repository.
+  - TASK-001 Git verification passed.
 
 ## Current Task
-- Task ID: TASK-001 — Establish clean source recovery point
-- Current Status: Blocked
+- Task ID: TASK-002 — Reproduce build and test baseline
+- Current Status: Ready for environment preparation
 - Work Completed:
-  - Read source of truth documents.
-  - Confirmed no Git repository, `.gitignore`, or execution documents existed initially.
-  - Created `.gitignore` and execution-document set.
+  - No implementation work has started for TASK-002.
 - Remaining Work:
-  - Create an actual baseline commit/tag or equivalent external version-control checkpoint.
-  - Confirm clean/reversible baseline state outside the current workspace if Git can be initialized.
+  - Prepare an isolated database/test environment.
+  - Run build/typechecks and existing API/UI suites.
+  - Record exact baseline evidence.
 - Uncommitted Changes:
-  - `.gitignore`
-  - planning/execution documentation
+  - Execution-document updates created after baseline commit.
 - Affected Files:
-  - `.gitignore`
-  - `docs/implementation/*`
+  - `source/package.json`
+  - `source/apps/api/package.json`
+  - `source/apps/web/package.json`
+  - `source/tests/`
 
 ## Outstanding Problems
 - Known Errors:
-  - No `.git` metadata exists under the workspace.
+  - No isolated database has been prepared for TASK-002 yet.
 - Failed Tests:
-  - Git status check failed: fatal: not a git repository.
+  - None for the baseline commit itself.
 - Blockers:
-  - Git repository initialization/authorization is required for TASK-001's commit/tag acceptance criterion.
-  - An isolated database environment is required for TASK-002.
+  - An isolated MySQL/MariaDB environment is required for fresh API/UI test data.
 - Pending Decisions:
-  - Whether to initialize this project as a Git repository.
-  - Whether to use a file-level baseline if Git cannot be authorized.
+  - Use Docker or an existing local database service for TASK-002.
 
 ## Important Technical Context
 - Architecture Decisions:
@@ -66,11 +65,11 @@
   - Preserve existing `.env.example` and runtime `.env` behavior.
 
 ## Next Execution Steps
-1. Obtain a decision or authorization to initialize/attach Git.
-2. If Git is available and authorized, create a baseline commit/tag and verify status.
-3. If Git is unavailable, mark TASK-001 as a version-control limitation and proceed only to eligible independent work.
-4. Prepare an isolated database/test environment for TASK-002.
-5. Reconcile actual source against tracker before changing application code.
+1. Prepare isolated test database and optional Redis fallback.
+2. Run frontend and backend typechecks.
+3. Run the complete monorepo build with a build-only DATABASE_URL.
+4. Run the API suite against a fresh database.
+5. Run the JSDOM UI suite and record exact pass/fail counts.
 
 ## Resume Instructions
-Review this handoff, initialize or attach Git if authorized, then rerun the TASK-001 Git baseline check. Until Git is resolved, do not claim TASK-001 complete or use Git commits.
+Review the current Git worktree, commit TASK-001 documentation, then implement TASK-002 only in an isolated environment. Do not run the test suites against production data.

@@ -1,6 +1,6 @@
 # Implementation Task Backlog
 
-Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Completed, Deferred.
+Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Completed.
 
 ## Stage 0 — Preparation and Baseline
 
@@ -9,7 +9,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 0 — Preparation and Baseline
 - **Priority:** P0
 - **Related Audit Findings:** ARCH-001, OPS-001
-- **Status:** Blocked
+- **Status:** Completed
 
 **Objective:** Create a recoverable baseline for all subsequent work without modifying application behavior.
 
@@ -49,7 +49,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 0 — Preparation and Baseline
 - **Priority:** P0
 - **Related Audit Findings:** DEP-002; testing gaps in the audit
-- **Status:** Not Started
+- **Status:** Ready
 
 **Objective:** Record a reproducible baseline build and test result.
 
