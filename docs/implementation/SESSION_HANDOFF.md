@@ -25,18 +25,20 @@
 - Uploaded images are re-encoded; corrupt or oversized images are refused.
 
 ## Outstanding Problems
-- The CI workflow has never run, and there is no git remote.
+- Remote: https://github.com/Sayklim/Industry-Profile (PUBLIC; the owner accepted the exposure on 2026-12-30).
+- CI run 52613283939: tests and audit passed. Branch protection is not yet confirmed.
+- CI warns that `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated Node 20.
 - `make-package.sh` has not run on Linux. On Windows (Git Bash) it passed every step before `zip`, which is missing,
   and the staged folder passed the smoke test. `source/release/` holds Windows binaries: do not deploy it.
 - Transitive dependencies of the package are not locked (ARTIFACT_POLICY.md).
 - CSP still allows `unsafe-inline` (D-007).
-- Not tested: real browsers, reverse proxy, Redis, MySQL 8, Docker, Plesk, systemd.
+- Not tested: real browsers, reverse proxy, Docker, Plesk, systemd.
 - `sharp` needs x86-64-v2 and a recent glibc on the target server (D-008).
 - `server/`, stale `node_modules.*` folders, `source/source.zip` and old release bundles are still on disk.
 - `EXECUTION_PROTOCOL.md`, named in the instructions, does not exist; the conventions of this folder were used.
 
 ## Next Execution Steps
-1. Push to GitHub and run CI; fix what the first run shows. Require the checks in branch protection.
+1. Require the CI checks in branch protection for `master` (repository owner).
 2. Download the `package` artifact of the CI run (built on Linux x64, kept 14 days) and check it on the target
    server before replacing the old one.
 3. Then TASK-012 and TASK-014 can be marked Completed.
