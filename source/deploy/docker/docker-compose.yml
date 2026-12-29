@@ -25,6 +25,7 @@ services:
       DATA_DIR: /data
       PUBLIC_READ: ${PUBLIC_READ:-true}
       TRUST_PROXY: "1"
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-0}
       AUTO_MIGRATE: "true"
       SEED_ON_FIRST_START: ${SEED_ON_FIRST_START:-false}
     volumes:

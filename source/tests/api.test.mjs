@@ -173,6 +173,13 @@ r = await adm.req("POST", "auth/logout"); ok(r.s == 200, "logout");
 r = await adm.req("GET", "users"); ok(r.s == 401, "after logout no access");
 const old = new Client(); old.jar.idx_sid = sid; r = await old.session(); ok(r.j.user === null, "old session token no longer works");
 
+// ---- security headers (the test server runs with HSTS_MAX_AGE=300) ----
+for (const p of ["/", "/api/health", "/no-such-page"]) {
+  const plain = await fetch(BASE + p), tls = await fetch(BASE + p, { headers: { "X-Forwarded-Proto": "https" } });
+  ok(!plain.headers.get("strict-transport-security") && tls.headers.get("strict-transport-security") == "max-age=300", "HSTS on HTTPS only: " + p);
+  ok(plain.headers.get("permissions-policy")?.includes("camera=()") && plain.headers.get("referrer-policy") == "no-referrer" && plain.headers.get("content-security-policy")?.includes("frame-ancestors 'none'"), "security headers: " + p);
+}
+
 // ---- docs and health ----
 r = await fetch(BASE + "/api/openapi.json"); const oa = await r.json(); ok(r.status == 200 && oa.paths["/api/profiles"] && oa.paths["/api/auth/login"], "OpenAPI document");
 r = await anon.req("GET", "health"); ok(r.s == 200 && r.j.db && r.j.storeOk, "health");

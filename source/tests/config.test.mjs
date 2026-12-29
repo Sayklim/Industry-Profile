@@ -23,6 +23,7 @@ r = load({ PORT: "", PUBLIC_READ: "", UPLOAD_MAX_MB: "" }); ok(r.ok && r.config.
 r = load({ PORT: "8080", PUBLIC_READ: "No", AUTO_MIGRATE: "0", OPENAPI_DOCS: "off", COOKIE_SECURE: "TRUE", KV_STORE: "Memory", TRUST_PROXY: "0", REDIS_URL: "redis://:secret@127.0.0.1:6379" });
 ok(r.ok && r.config.port == 8080 && r.config.publicRead === false && r.config.autoMigrate === false && r.config.openapi === false && r.config.cookieSecure == "true" && r.config.kvStore == "memory" && r.config.trustProxy === 0, "valid values");
 ok(load({ PORT: "passenger" }).ok, "Passenger's port value accepted");
+ok(load({}).config.hstsMaxAge === 0, "HSTS off unless asked for");
 ok(load({ REDIS_URL: "127.0.0.1:6379" }).ok, "short Redis address accepted");
 
 for (const [name, value] of [["PORT", "70000"], ["PORT", "abc"], ["PUBLIC_READ", "flase"], ["COOKIE_SECURE", "1"], ["KV_STORE", "redis"], ["TRUST_PROXY", "true"],

@@ -34,7 +34,7 @@ async function suite(file) {
   const server = spawn(process.execPath, ["dist/main.js"], {
     cwd: path.join(root, "apps/api"), stdio: ["ignore", log, log],
     env: { ...process.env, DATABASE_URL: url.href, DATA_DIR: data, WEB_DIR: path.join(root, "apps/web/out"), HOST: "127.0.0.1", PORT: String(port),
-      SEED_ON_FIRST_START: "true", AUTO_MIGRATE: "true", PUBLIC_READ: "true", OPENAPI_DOCS: "true" },
+      SEED_ON_FIRST_START: "true", AUTO_MIGRATE: "true", PUBLIC_READ: "true", OPENAPI_DOCS: "true", TRUST_PROXY: "1", HSTS_MAX_AGE: "300" },
   });
   const exited = new Promise(resolve => server.on("exit", resolve));
   try {

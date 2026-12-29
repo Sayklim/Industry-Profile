@@ -65,6 +65,10 @@ Note: the 2027-01-05 heading above was mis-dated; the workstation date for this 
 - npm overrides for effect, mysql2, unzipper and uuid; audit findings 7 to 0. See `DEPENDENCY_REMEDIATION.md`.
 - The web app now imports the ExcelJS browser bundle explicitly.
 
+### TASK-010 — Completed
+- New setting `HSTS_MAX_AGE` (default 0 = off): sends `Strict-Transport-Security` on HTTPS requests only.
+- All responses from the app now send `Permissions-Policy` denying camera, microphone, geolocation, payment and USB.
+
 ### TASK-013 — Completed
 - **Behavior change:** invalid numbers, booleans, `KV_STORE`, `COOKIE_SECURE` or `REDIS_URL` values now stop startup with a list of problems instead of silently using a default. Empty or unset still means the default. Check existing `.env` files before upgrading.
 - A malformed `DATABASE_URL` no longer prints the password in the error.

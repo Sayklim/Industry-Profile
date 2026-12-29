@@ -24,3 +24,23 @@
 - **Problem:** The Prisma driver adapter stores `DATETIME` values as UTC; raw SQL compared them with session-local `NOW(3)`.
 - **Selected approach:** Use `UTC_TIMESTAMP(3)` in the KV SQL. No schema or data change.
 - **Consequences:** Existing rows are interpreted correctly. CI must run the database in a non-UTC time zone to guard this.
+
+## D-004 — Dependency remediation with overrides
+- **Related task:** TASK-005/006
+- **Selected approach:** npm `overrides` for `effect`, `mysql2`, `unzipper`, `uuid`, copied into the packaged `package.json`. The web app imports the ExcelJS browser bundle.
+- **Trade-offs:** Overrides must be reviewed when the parent packages are upgraded. See DEPENDENCY_REMEDIATION.md.
+
+## D-005 — Profile revision is mandatory
+- **Related task:** TASK-007
+- **Selected approach:** 400 `invalid` when `rev` is absent or not a positive integer. The shipped web app already sends it.
+
+## D-006 — Serialization of admin changes and setup
+- **Related tasks:** TASK-008, TASK-009
+- **Selected approach:** Admin edits and deletes lock all `users` rows (`FOR UPDATE`, fixed order). Setup, where there is no user row yet, locks one `kv_store` row. No schema change.
+- **Trade-offs:** User-table writes wait during an admin edit; negligible at this user count.
+
+## D-007 — HSTS opt-in, CSP unchanged
+- **Related task:** TASK-010
+- **Selected approach:** HSTS only when `HSTS_MAX_AGE` > 0, without `includeSubDomains` or `preload`. CSP keeps `unsafe-inline`.
+- **Technical justification:** Browsers remember HSTS, so it must be an operator choice. The static Next.js export relies on inline scripts and cannot use per-request nonces.
+- **Consequences:** Removing `unsafe-inline` remains open (build-time hashes are one option).

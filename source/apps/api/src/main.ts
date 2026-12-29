@@ -36,6 +36,12 @@ async function main() {
     baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"], upgradeInsecureRequests: null,
   };
   app.use(helmet({ contentSecurityPolicy: { useDefaults: false, directives: csp as any }, crossOriginEmbedderPolicy: false, hsts: false }));
+  app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+    // req.secure follows the trusted proxy's X-Forwarded-Proto.
+    if (config.hstsMaxAge && req.secure) res.setHeader("Strict-Transport-Security", `max-age=${config.hstsMaxAge}`);
+    next();
+  });
   app.use("/api", (_req: express.Request, res: express.Response, next: express.NextFunction) => { res.setHeader("Cache-Control", "no-store"); next(); });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.enableShutdownHooks();

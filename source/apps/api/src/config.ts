@@ -51,6 +51,8 @@ export const config = {
   trustProxy: int("TRUST_PROXY", 1, 0, 32),
   /** "auto" = Secure cookie when the request came over HTTPS. */
   cookieSecure: oneOf("COOKIE_SECURE", "auto", ["auto", "true", "false"]),
+  /** Strict-Transport-Security lifetime in seconds, sent on HTTPS requests only. 0 (default) = not sent. */
+  hstsMaxAge: int("HSTS_MAX_AGE", 0, 0, 63072000),
   /** Extra allowed origins for unsafe requests, comma separated (normally not needed). */
   allowedOrigins: (process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean),
   migrationsDir: path.resolve(root, process.env.MIGRATIONS_DIR || "./prisma/migrations"),
