@@ -29,7 +29,7 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 | TASK-010 | Harden security headers and HSTS policy | 1 | P1 | TASK-013 | M | Not Started | Not run | Verify HTTPS and proxy assumptions |
 | TASK-011 | Upload decode, normalize and dimension validation | 1 | P1 | TASK-005/TASK-006, TASK-002 | L | Not Started | Not run | Preserve upload IDs |
 | TASK-012 | Add clean-source and artifact policy | 2 | P2 | TASK-001, TASK-002 | M | Not Started | Not run | Do not delete release bundles too early |
-| TASK-013 | Standardize environment configuration validation | 2 | P1 | TASK-002 | M | Not Started | Not run | Preserve Plesk/Docker/systemd names |
+| TASK-013 | Standardize environment configuration validation | 2 | P1 | TASK-002 | M | Completed | PASS — config 17/17, API 86/86, UI 56/56 | Variable names unchanged; invalid values now stop startup |
 | TASK-014 | Add CI build, type and test gates | 2 | P1 | TASK-002, TASK-004, TASK-012 | L | Not Started | Not run | No CI credentials in repository |
 | TASK-015 | Define API contract and response conventions | 2 | P1 | TASK-007, TASK-013 | M | Not Started | Not run | Preserve existing error codes |
 | TASK-016 | Add structured application logging | 2 | P2 | TASK-013 | M | Not Started | Not run | Redaction required |

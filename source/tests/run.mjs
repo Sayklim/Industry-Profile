@@ -1,4 +1,4 @@
-// Runs the server-backed suites against a disposable database: node tests/run.mjs [api|ui|all|bench|restore]
+// Runs the server-backed suites against a disposable database: node tests/run.mjs [api|ui|all|bench|restore|config]
 // TEST_DATABASE_URL must point to a local database whose name ends in "_test"; it is dropped and recreated.
 // Build first (npm run build). REDIS_URL is optional.
 import { spawn } from "node:child_process";
@@ -53,6 +53,7 @@ async function suite(file) {
 }
 
 let failed = 0;
+if (which == "config" || which == "all") failed |= await run([path.join(root, "tests", "config.test.mjs")], { cwd: root });
 if (which == "api" || which == "all") failed |= await suite("api.test.mjs");
 if (which == "ui" || which == "all") failed |= await suite("ui.test.cjs");
 if (which == "bench") failed |= await suite("bench.mjs");
