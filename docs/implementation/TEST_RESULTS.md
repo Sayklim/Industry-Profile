@@ -83,3 +83,24 @@
 - **Final result:** build PASS; typecheck PASS; API 75/75; UI 56/56
 - **Not covered:** Redis KV mode, real browsers
 - **Overall result:** PASS
+
+## 2026-12-29 — TASK-003 to TASK-015
+
+Same environment as the TASK-002 completion. Counts are those recorded when each task was checkpointed.
+
+| Task | Verification | Result |
+|---|---|---|
+| TASK-003 | `node tests/run.mjs bench` with 100, 1,000 and 10,000 profiles (PERFORMANCE_BASELINE.md) | Measured |
+| TASK-004 | `node tests/run.mjs restore` | 10/10 |
+| TASK-005, 006 | `npm audit`, build, API, UI | 0 vulnerabilities; API 75/75; UI 56/56 |
+| TASK-007 | Revision required on update | API 81/81; UI 56/56 |
+| TASK-008 | Concurrent demote/delete of two admins (failed before the fix) | API 86/86 repeated; UI 56/56 |
+| TASK-009 | Four concurrent setups (4 admins before the fix, 1 after) | API 86/86 repeated; UI 56/56 |
+| TASK-013 | Settings validation | config 17/17; API 86/86; UI 56/56 |
+| TASK-010 | HSTS and security headers | config 18/18; API 92/92; UI 56/56 |
+| TASK-011 | Malformed, oversized and rotated images | API 102/102; UI 56/56; restore 10/10 |
+| TASK-012 | Build and tests leave the worktree clean | Pass. Package build NOT run (needs Linux x64) |
+| TASK-014 | Smoke test on a hand-assembled package layout; workflow YAML parses; `npm audit --omit=dev` | 5/5; 0 vulnerabilities. Workflow, `make-package.sh`, MySQL 8.4 and Redis steps NOT run |
+| TASK-015 | Response shapes, error shapes, OpenAPI routes (29 before and after) | config 18/18; API 118/118; UI 56/56 |
+
+**Not covered anywhere:** real browsers, a real reverse proxy, Redis, MySQL 8, Docker, Plesk, systemd.

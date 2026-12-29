@@ -1,79 +1,44 @@
 # Development Session Handoff
 
 ## Session Information
-- Session ID: 2026-12-29-001
+- Session ID: 2026-12-29-002
 - Last Updated: 2026-12-29
 - Current Branch: master
-- Last Verified Commit: d731a01
-- Current Stage: Stage 0 — Preparation and Baseline
-- Overall Progress: 1 of 43 tasks (2%)
+- Last Verified Commit: abbc63a (TASK-015), followed by a documentation-only commit
+- Current Stage: Stage 2 — Architecture and Project Restructuring
+- Overall Progress: 13 of 43 tasks completed, 2 under review
 
 ## Project State
-- Application Status: Baseline established; implementation has not started
-- Build Status: Frontend typecheck PASS; backend compile PASS; full monorepo build PASS
-- Test Status: API/UI suites BLOCKED by environment; no production data used
-- Database Status: No database or migration changes made
-- Environment Status: Windows workspace; local Git repository initialized
+- Build: PASS (shared, API, web)
+- Tests (final run): config 18/18, API 118/118, UI 56/56, restore drill 10/10, web typecheck PASS, `npm audit` 0
+- Database: no schema migration added
+- Deployment: nothing was deployed. `release/` and the root deployment copy still hold the OLD code and
+  dependencies until a new package is built on Linux x64.
 
-## Completed During This Session
-- Task IDs: TASK-001, TASK-002 (partial)
-- Changes Implemented:
-  - Initialized execution-document structure.
-  - Added a root `.gitignore` protecting `.env`, runtime data, dependencies and generated build/release artifacts.
-  - Created baseline commit d731a01 and tag baseline-2026-12-29.
-- Verification Results:
-  - TASK-001 Git verification passed.
+## Task Status (TASK-001 to TASK-015)
+- Completed: 001–011, 013, 015
+- Under Review: 012 (package build not run), 014 (CI workflow not run)
 
-## Current Task
-- Task ID: TASK-002 — Reproduce build and test baseline
-- Current Status: Blocked
-- Work Completed:
-  - Frontend TypeScript typecheck passed.
-  - Backend no-output TypeScript compile passed.
-  - Full monorepo production build passed.
-- Remaining Work:
-  - Prepare an isolated database/test environment.
-  - Run the 75-check API suite.
-  - Install or locate JSDOM and run the 56-check UI suite.
-- Uncommitted Changes:
-  - Execution-document updates created after baseline commit.
-- Affected Files:
-  - `source/package.json`
-  - `source/apps/api/package.json`
-  - `source/apps/web/package.json`
-  - `source/tests/`
+## Behavior Changes To Announce
+- `PUT /api/profiles/{id}` requires `rev`.
+- Invalid settings now stop startup instead of being replaced by defaults.
+- Uploaded images are re-encoded; corrupt or oversized images are refused.
 
 ## Outstanding Problems
-- Known Errors:
-  - No isolated database has been prepared for TASK-002 yet.
-- Failed Tests:
-  - None for the baseline commit itself.
-- Blockers:
-  - Docker and MySQL/MariaDB CLI are unavailable.
-  - JSDOM is not installed.
-  - The existing `.env` was not used because it may contain production settings.
-- Pending Decisions:
-  - Use Docker or an existing local database service for TASK-002.
-
-## Important Technical Context
-- Architecture Decisions:
-  - Preserve Next.js, NestJS, Prisma, MySQL/MariaDB and Redis/database KV stack.
-  - No application source changes were made this session.
-- Configuration Changes:
-  - `.gitignore` added for `.env`, runtime data, dependencies and generated outputs.
-- Database Migrations:
-  - None.
-- Dependency Changes:
-  - None.
-- Compatibility Requirements:
-  - Preserve existing `.env.example` and runtime `.env` behavior.
+- `make-package.sh` and the CI workflow have never run.
+- Transitive dependencies of the package are not locked (ARTIFACT_POLICY.md).
+- CSP still allows `unsafe-inline` (D-007).
+- Not tested: real browsers, reverse proxy, Redis, MySQL 8, Docker, Plesk, systemd.
+- `sharp` needs x86-64-v2 and a recent glibc on the target server (D-008).
+- `server/`, stale `node_modules.*` folders, `source/source.zip` and old release bundles are still on disk.
+- `EXECUTION_PROTOCOL.md`, named in the instructions, does not exist; the conventions of this folder were used.
 
 ## Next Execution Steps
-1. Commit this TASK-002 baseline documentation.
-2. Provide Docker or an isolated MySQL/MariaDB service.
-3. Install JSDOM in the isolated/test workspace if approved.
-4. Run the API suite against a fresh disposable database.
-5. Run the JSDOM UI suite and record exact pass/fail counts.
+1. Push to GitHub and run CI; fix what the first run shows. Require the checks in branch protection.
+2. Build the package on Linux x64 (CI does this) and check it on the target server before replacing the old one.
+3. Then TASK-012 and TASK-014 can be marked Completed.
+4. Next in the backlog: TASK-016 (not started; this run was limited to TASK-015).
 
 ## Resume Instructions
-Continue TASK-002 only after the isolated database and JSDOM prerequisites are available. Do not use the existing `.env` or production data for tests.
+Tests need a disposable database: `TEST_DATABASE_URL=mysql://user:password@127.0.0.1:3306/name_test`,
+then `npm run build` and `node tests/run.mjs all` in `source/`. Do not use the existing `.env`.

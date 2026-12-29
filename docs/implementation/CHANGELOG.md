@@ -69,10 +69,10 @@ Note: the 2027-01-05 heading above was mis-dated; the workstation date for this 
 - Added API_CONVENTIONS.md and compatibility tests for field names and error shapes.
 - OpenAPI now documents the profile update body (`rev` required), response shapes and the error shape. `POST /api/profiles` is documented as 201, which is what it already returned. No runtime behavior changed.
 
-### TASK-014 — Completed (not yet run on a CI server)
+### TASK-014 — Under review (not yet run on a CI server)
 - Added a GitHub Actions workflow and a package smoke test (`node tests/run.mjs package <folder>`).
 
-### TASK-012 — Completed
+### TASK-012 — Under review (package build not yet run on Linux)
 - Added ARTIFACT_POLICY.md and `.gitattributes` (LF for shell and service files).
 - The generated Prisma client is no longer tracked; `npm run build` recreates it.
 

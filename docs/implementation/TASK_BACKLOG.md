@@ -90,7 +90,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 0 — Preparation and Baseline
 - **Priority:** P1
 - **Related Audit Findings:** PERF-001
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Create a measurable baseline for profile API payload, build size and representative page load.
 
@@ -130,7 +130,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 0 — Preparation and Baseline
 - **Priority:** P0
 - **Related Audit Findings:** OPS-001
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Ensure a restorable state exists before database or security changes.
 
@@ -172,7 +172,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P0
 - **Related Audit Finding:** SEC-001
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Select the lowest-risk dependency remediation path.
 
@@ -212,7 +212,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P0
 - **Related Audit Finding:** SEC-001
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Remove or justify production dependency advisories.
 
@@ -252,7 +252,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P0
 - **Related Audit Finding:** SEC-002
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Prevent profile updates that omit or provide an invalid revision.
 
@@ -292,7 +292,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P0
 - **Related Audit Finding:** SEC-003
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Guarantee at least one active admin after demotion/deletion operations.
 
@@ -332,7 +332,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P0
 - **Related Audit Findings:** setup bootstrap recommendations; SEC-003 pattern
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Make first-admin creation safe under concurrent setup requests.
 
@@ -372,7 +372,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P1
 - **Related Audit Finding:** SEC-005
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Improve deployable security headers without breaking static assets or proxies.
 
@@ -412,7 +412,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 1 — Critical Fixes and Security
 - **Priority:** P1
 - **Related Audit Finding:** SEC-004
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Reject malformed images and normalize valid uploads safely.
 
@@ -454,7 +454,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 2 — Architecture and Project Restructuring
 - **Priority:** P2
 - **Related Audit Finding:** ARCH-001
-- **Status:** Not Started
+- **Status:** Under Review (package build not yet run on Linux)
 
 **Objective:** Eliminate ambiguity about canonical source and generated artifacts.
 
@@ -494,7 +494,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 2 — Architecture and Project Restructuring
 - **Priority:** P1
 - **Related Audit Findings:** DEP-002; OPS-001
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Fail clearly for invalid or unsafe environment configuration.
 
@@ -534,7 +534,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 2 — Architecture and Project Restructuring
 - **Priority:** P1
 - **Related Audit Findings:** Missing CI/CD gap; DEP-002
-- **Status:** Not Started
+- **Status:** Under Review (workflow not yet run on a CI server)
 
 **Objective:** Prevent regressions through reproducible automated verification.
 
@@ -574,7 +574,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 2 — Architecture and Project Restructuring
 - **Priority:** P1
 - **Related Audit Finding:** API consistency in the audit missing functionalities
-- **Status:** Not Started
+- **Status:** Completed
 
 **Objective:** Standardize API DTOs, pagination and error semantics without breaking existing clients.
 

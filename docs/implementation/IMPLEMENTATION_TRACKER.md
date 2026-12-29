@@ -3,13 +3,14 @@
 ## Overall Progress
 
 - Total tasks: 43
-- Completed: 2
+- Completed: 13
+- Under Review: 2 (TASK-012 and TASK-014, waiting for a Linux/CI run)
 - In Progress: 0
 - Ready: 0
-- Not Started: 39
+- Not Started: 26
 - Blocked: 0
 - Deferred: 2 (TASK-030 and TASK-042)
-- Overall completion: 5%
+- Overall completion: 30% (13 of 43)
 
 Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under Review**, **Completed**, **Deferred**.
 
@@ -28,10 +29,10 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 | TASK-009 | Harden setup bootstrap concurrency | 1 | P0 | TASK-002, TASK-008 | M | Completed | PASS — 4 admins before fix, exactly 1 after; API 86/86 five times, UI 56/56 | Concurrent setups queue on a `kv_store` row |
 | TASK-010 | Harden security headers and HSTS policy | 1 | P1 | TASK-013 | M | Completed | PASS — config 18/18, API 92/92, UI 56/56 | HSTS opt-in; CSP unchanged (D-007); no real proxy/browser scan |
 | TASK-011 | Upload decode, normalize and dimension validation | 1 | P1 | TASK-005/TASK-006, TASK-002 | L | Completed | PASS — API 102/102, UI 56/56, restore 10/10 | Upload IDs unchanged; Linux package not yet rebuilt |
-| TASK-012 | Add clean-source and artifact policy | 2 | P2 | TASK-001, TASK-002 | M | Completed | PASS — clean worktree after build and tests | ARTIFACT_POLICY.md; nothing deleted; package smoke is a CI job, not run locally (no Linux) |
+| TASK-012 | Add clean-source and artifact policy | 2 | P2 | TASK-001, TASK-002 | M | Under Review | Partial — clean worktree after build and tests; package build not run | ARTIFACT_POLICY.md; nothing deleted; `make-package.sh` needs Linux x64 |
 | TASK-013 | Standardize environment configuration validation | 2 | P1 | TASK-002 | M | Completed | PASS — config 17/17, API 86/86, UI 56/56 | Variable names unchanged; invalid values now stop startup |
-| TASK-014 | Add CI build, type and test gates | 2 | P1 | TASK-002, TASK-004, TASK-012 | L | Not Started | Not run | No CI credentials in repository |
-| TASK-015 | Define API contract and response conventions | 2 | P1 | TASK-007, TASK-013 | M | Not Started | Not run | Preserve existing error codes |
+| TASK-014 | Add CI build, type and test gates | 2 | P1 | TASK-002, TASK-004, TASK-012 | L | Under Review | Partial — tests, smoke test and audit pass locally; workflow not run | Needs a push to GitHub, and branch protection to block merges |
+| TASK-015 | Define API contract and response conventions | 2 | P1 | TASK-007, TASK-013 | M | Completed | PASS — config 18/18, API 118/118, UI 56/56 | Documentation-only contracts (D-010); pagination left to TASK-022 |
 | TASK-016 | Add structured application logging | 2 | P2 | TASK-013 | M | Not Started | Not run | Redaction required |
 | TASK-017 | Improve migration status and recovery workflow | 3 | P1 | TASK-004, TASK-013 | L | Not Started | Not run | Preserve migration checksums |
 | TASK-018 | Add index and schema justification matrix | 3 | P2 | TASK-003 | M | Not Started | Not run | Evidence-based changes only |
@@ -65,9 +66,9 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 
 | Stage | Total | Completed | In Progress | Ready | Blocked | Deferred | Progress |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Stage 0 | 4 | 2 | 0 | 0 | 0 | 0 | 50% |
-| Stage 1 | 7 | 0 | 0 | 0 | 0 | 0 | 0% |
-| Stage 2 | 5 | 0 | 0 | 0 | 0 | 0 | 0% |
+| Stage 0 | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
+| Stage 1 | 7 | 7 | 0 | 0 | 0 | 0 | 100% |
+| Stage 2 | 5 | 2 | 0 | 0 | 0 | 0 | 40% (2 more under review) |
 | Stage 3 | 5 | 0 | 0 | 0 | 0 | 0 | 0% |
 | Stage 4 | 5 | 0 | 0 | 0 | 0 | 0 | 0% |
 | Stage 5 | 4 | 0 | 0 | 0 | 0 | 1 | 0% |
