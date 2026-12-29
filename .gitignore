@@ -9,7 +9,7 @@ data/
 # Build and dependency outputs
 node_modules/
 dist/
-web/
+/web/
 source/**/dist/
 source/**/.next/
 source/**/out/
