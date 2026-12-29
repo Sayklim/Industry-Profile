@@ -16,5 +16,8 @@
     "test:api": "node tests/api.test.mjs",
     "test:ui": "node tests/ui.test.cjs",
     "package": "bash scripts/make-package.sh"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
   }
 }

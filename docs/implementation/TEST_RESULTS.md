@@ -74,3 +74,12 @@
 - **Skipped or blocked checks:** 75-check API suite; 56-check JSDOM UI suite; database/seed isolation
 - **Outstanding verification requirements:** Provide Docker or a disposable MySQL/MariaDB service and JSDOM package, then rerun both suites.
 - **Overall result:** BLOCKED — partial baseline evidence exists, mandatory isolated runtime tests remain unverified
+
+## 2026-12-29 — TASK-002 Completion
+
+- **Environment:** Windows; Node 26.15.1; npm 11.14.0; private MariaDB 11.5.2 instance (127.0.0.1:33306, separate data directory, server local time UTC+3); database KV (no Redis)
+- **Commands:** `npm run build`; `npm run typecheck -w @idx/web`; `TEST_DATABASE_URL=mysql://root@127.0.0.1:33306/idx_test node tests/run.mjs all`
+- **Initial result:** API 74/75 (login lockout failed), UI 55/56 (duplicate detection failed)
+- **Final result:** build PASS; typecheck PASS; API 75/75; UI 56/56
+- **Not covered:** Redis KV mode, real browsers
+- **Overall result:** PASS

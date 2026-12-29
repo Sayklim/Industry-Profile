@@ -3,13 +3,13 @@
 ## Overall Progress
 
 - Total tasks: 43
-- Completed: 1
+- Completed: 2
 - In Progress: 0
 - Ready: 0
-- Not Started: 38
-- Blocked: 1
+- Not Started: 39
+- Blocked: 0
 - Deferred: 2 (TASK-030 and TASK-042)
-- Overall completion: 2%
+- Overall completion: 5%
 
 Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under Review**, **Completed**, **Deferred**.
 
@@ -18,7 +18,7 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 | Task ID | Task Title | Stage | Priority | Dependencies | Estimated Effort | Status | Verification Result | Notes |
 |---|---|---|---|---|---|---|---|---|
 | TASK-001 | Establish clean source recovery point | 0 | P0 | None | S | Completed | PASS — baseline commit d731a01, tag baseline-2026-12-29 | Git initialized; sensitive env remains ignored |
-| TASK-002 | Reproduce build and test baseline | 0 | P0 | TASK-001 | L | Blocked | PARTIAL PASS — typechecks and build pass; API/UI suites blocked | Docker/DB CLI unavailable; JSDOM missing; existing .env not used |
+| TASK-002 | Reproduce build and test baseline | 0 | P0 | TASK-001 | L | Completed | PASS — build, typecheck, API 75/75, UI 56/56 | Private MariaDB 11.5.2; `node tests/run.mjs all`; 2 product defects fixed |
 | TASK-003 | Capture performance and bundle baseline | 0 | P1 | TASK-002 | M | Not Started | Not run | Proposed targets pending real scale |
 | TASK-004 | Establish database and data backup rehearsal | 0 | P0 | TASK-001, TASK-002 | M | Not Started | Not run | Must not touch production data |
 | TASK-005 | Create dependency remediation decision matrix | 1 | P0 | TASK-002 | M | Not Started | Not run | Upgrade candidates must be staged |
@@ -65,7 +65,7 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 
 | Stage | Total | Completed | In Progress | Ready | Blocked | Deferred | Progress |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Stage 0 | 4 | 1 | 0 | 0 | 0 | 0 | 25% |
+| Stage 0 | 4 | 2 | 0 | 0 | 0 | 0 | 50% |
 | Stage 1 | 7 | 0 | 0 | 0 | 0 | 0 | 0% |
 | Stage 2 | 5 | 0 | 0 | 0 | 0 | 0 | 0% |
 | Stage 3 | 5 | 0 | 0 | 0 | 0 | 0 | 0% |

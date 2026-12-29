@@ -42,3 +42,15 @@
 - **Compatibility considerations:** Existing `.env` was not used or modified.
 - **Verification outcome:** Frontend PASS; backend PASS; full build PASS; API/UI suites BLOCKED.
 - **Commit reference:** To be included with the documentation checkpoint commit.
+
+## 2026-12-29 (execution run TASK-002 to TASK-015)
+
+Note: the 2027-01-05 heading above was mis-dated; the workstation date for this run is 2026-12-29. No `EXECUTION_PROTOCOL.md` exists in the workspace; the operating instructions of the run and the conventions of these documents are followed.
+
+### TASK-002 — Completed
+- **Baseline gap fixed:** the `web/` ignore rule had excluded `source/apps/web` from the recovery commit (commit f17b4d2, tag `baseline-2026-12-29-r2`).
+- **Added:** `source/tests/run.mjs` (refuses non-local or non-`_test` databases), `jsdom` devDependency.
+- **Fixed:** database KV expiry compared UTC values with local `NOW()`; in UTC+ zones this reset lockout and rate-limit counters and swept live sessions.
+- **Fixed:** import accepted a file before records had loaded, so duplicates were not detected.
+- **Fixed (test):** UI export path was hard-coded to `/tmp`.
+- **Database changes:** None.

@@ -1,6 +1,6 @@
 // Page checks in jsdom against a running server on a fresh database (3 seed profiles, no users).
 // node tests/ui.test.cjs http://127.0.0.1:3100 /tmp/idxdata
-const fs = require("node:fs");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const { open, CookieJar } = require("./ui-harness.cjs");
 const BASE = process.argv[2] || "http://127.0.0.1:3100", DATA = process.argv[3] || "/tmp/idxdata";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
@@ -34,7 +34,7 @@ const field = (ui, k) => ui.$(`[data-k="${k}"]`);
   ui.click(ui.byText("button", "CSV")); ok(await ui.until(() => ui.w.__lastBlob), "CSV export made a file");
   const cb = Buffer.from(await ui.w.__lastBlob.arrayBuffer()), csv = cb.toString("utf8"); ok(cb[0] == 0xef && cb[1] == 0xbb && cb[2] == 0xbf && csv.includes("Hanku") && csv.split("\r\n").length == 4, "CSV has BOM, header and 3 rows");
   ui.w.__lastBlob = null; ui.click(ui.byText("button", "Excel")); ok(await ui.until(() => ui.w.__lastBlob, 15000), "Excel export made a file (ExcelJS loaded from this site)");
-  if (ui.w.__lastBlob) { const b = Buffer.from(await ui.w.__lastBlob.arrayBuffer()); ok(b.subarray(0, 2).toString() == "PK" && b.length > 5000, "xlsx is a zip workbook"); fs.writeFileSync("/tmp/export.xlsx", b); }
+  if (ui.w.__lastBlob) { const b = Buffer.from(await ui.w.__lastBlob.arrayBuffer()); ok(b.subarray(0, 2).toString() == "PK" && b.length > 5000, "xlsx is a zip workbook"); fs.writeFileSync(path.join(os.tmpdir(), "idx-export.xlsx"), b); }
   ui.click(ui.$("table.stack td a")); ok(await ui.until(() => ui.w.location.pathname == "/profile/" && ui.$(".cover h1")), "profile page opens from the table");
   ui.click(ui.$("button.lang") || ui.$$("header .tools button")[0]); ok(await ui.until(() => ui.d.documentElement.lang == "en" && ui.text().includes("Back to list")), "English switch");
   ui.close();
@@ -112,7 +112,7 @@ const field = (ui, k) => ui.$(`[data-k="${k}"]`);
   ui = await open(BASE, "/"); ok(await ui.until(() => ui.$(".news") && ui.text().includes("የዓመቱ ዐውደ ርዕይ") && ui.$$(".sectors button").length == 10), "home shows the announcement and 10 sectors to visitors"); ui.close();
 
   // ---- import a CSV ----
-  ui = await open(BASE, "/import/", jar); await ui.until(() => ui.$("input[type=file]"));
+  ui = await open(BASE, "/import/", jar); await ui.until(() => ui.$("input[type=file]:not([disabled])"));
   const csvText = "\ufeffየድርጅቱ ስም,ንዑስ ዘርፍ,ክልል / ከተማ አስተዳደር,ጠቅላላ ሠራተኞች,የሞላው ሰው ሙሉ ስም,የሥራ ኃላፊነት,ፈቃድ (አዎ/አይ)\r\nNew Leather Co,ቆዳና የቆዳ ውጤቶች,ኦሮሚያ ክልል,50,Sara,HR,አዎ\r\nBad Row,Unknown sector,ኦሮሚያ ክልል,x,Sara,HR,አዎ\r\nHanku,ምግብና መጠጥ,ኦሮሚያ ክልል,10,Sara,HR,አዎ\r\n";
   const file = new ui.w.File([csvText], "list.csv", { type: "text/csv" }), inp = ui.$("input[type=file]");
   Object.defineProperty(inp, "files", { value: [file] }); inp.dispatchEvent(new ui.w.Event("change", { bubbles: true }));

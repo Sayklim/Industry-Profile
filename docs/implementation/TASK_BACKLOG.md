@@ -49,7 +49,7 @@ Status values use: Not Started, Ready, In Progress, Blocked, Under Review, Compl
 - **Stage:** 0 — Preparation and Baseline
 - **Priority:** P0
 - **Related Audit Findings:** DEP-002; testing gaps in the audit
-- **Status:** Blocked
+- **Status:** Completed
 
 **Objective:** Record a reproducible baseline build and test result.
 

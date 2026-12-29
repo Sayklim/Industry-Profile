@@ -50,7 +50,8 @@ class RedisKv implements Kv {
 class DbKv implements Kv {
   kind = "database" as const;
   private sweep: NodeJS.Timeout;
-  constructor(private db: PrismaService) { this.sweep = setInterval(() => { this.db.$executeRaw`DELETE FROM kv_store WHERE exp < NOW(3)`.catch(() => {}); }, 5 * 60_000).unref(); }
+  // exp is stored in UTC (the driver converts JS dates), so SQL comparisons must use UTC_TIMESTAMP, not the server's local NOW().
+  constructor(private db: PrismaService) { this.sweep = setInterval(() => { this.db.$executeRaw`DELETE FROM kv_store WHERE exp < UTC_TIMESTAMP(3)`.catch(() => {}); }, 5 * 60_000).unref(); }
   private exp(ttl: number) { return new Date(Date.now() + ttl * 1000); }
   async get(k: string) { const r = await this.db.kvEntry.findUnique({ where: { k } }); return r && r.exp.getTime() > Date.now() ? r.v : null; }
   async set(k: string, v: string, ttl: number) { await this.db.kvEntry.upsert({ where: { k }, create: { k, v, exp: this.exp(ttl) }, update: { v, exp: this.exp(ttl) } }); }
@@ -58,7 +59,7 @@ class DbKv implements Kv {
   async incr(k: string, ttl: number) {
     const e = this.exp(ttl);
     await this.db.$executeRaw`INSERT INTO kv_store (k, v, exp) VALUES (${k}, '1', ${e})
-      ON DUPLICATE KEY UPDATE v = IF(exp < NOW(3), '1', CAST(CAST(v AS UNSIGNED) + 1 AS CHAR)), exp = IF(exp < NOW(3), VALUES(exp), exp)`;
+      ON DUPLICATE KEY UPDATE v = IF(exp < UTC_TIMESTAMP(3), '1', CAST(CAST(v AS UNSIGNED) + 1 AS CHAR)), exp = IF(exp < UTC_TIMESTAMP(3), VALUES(exp), exp)`;
     const r = await this.db.kvEntry.findUnique({ where: { k } });
     return { count: Number(r?.v || 1), ttl: r ? Math.max(1, Math.ceil((r.exp.getTime() - Date.now()) / 1000)) : ttl };
   }

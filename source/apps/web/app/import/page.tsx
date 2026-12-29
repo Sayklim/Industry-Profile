@@ -49,7 +49,7 @@ export default function Import() {
   return <section className="imp"><h1>{t("impT")}</h1>
     <ol className="note">{(S.impSteps as string[][]).map((x, i) => <li key={i}>{x[a.lang == "am" ? 0 : 1]}</li>)}</ol>
     <div className="row"><button type="button" onClick={template}>{t("tmpl")}</button>
-      <label className="pick">{t("pick")}<input type="file" accept=".xlsx,.csv" onChange={e => { const f = e.target.files?.[0]; if (f) read(f); }} /></label></div>
+      <label className="pick">{t("pick")}<input type="file" accept=".xlsx,.csv" disabled={!a.ready || a.loadError} onChange={e => { const f = e.target.files?.[0]; if (f) read(f); }} /></label></div>
     <p role="status">{st}</p>
     {imp?.rows && <div><h2>{imp.file}</h2><p>{fill(t("sumT"), R.length, c("new"), c("upd"), c("dup"), c("err"), c("same"))}</p>
       {imp.unlinked!.length > 0 && <p className="note warn">{t("unlinked")} {imp.unlinked!.slice(0, 12).join("፣ ") + (imp.unlinked!.length > 12 ? " …" : "")}</p>}
