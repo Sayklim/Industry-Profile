@@ -1,4 +1,4 @@
-// Runs the server-backed suites against a disposable database: node tests/run.mjs [api|ui|all|bench]
+// Runs the server-backed suites against a disposable database: node tests/run.mjs [api|ui|all|bench|restore]
 // TEST_DATABASE_URL must point to a local database whose name ends in "_test"; it is dropped and recreated.
 // Build first (npm run build). REDIS_URL is optional.
 import { spawn } from "node:child_process";
@@ -56,4 +56,5 @@ let failed = 0;
 if (which == "api" || which == "all") failed |= await suite("api.test.mjs");
 if (which == "ui" || which == "all") failed |= await suite("ui.test.cjs");
 if (which == "bench") failed |= await suite("bench.mjs");
+if (which == "restore") failed |= await suite("restore-drill.mjs");
 process.exit(failed ? 1 : 0);
