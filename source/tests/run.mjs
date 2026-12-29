@@ -1,4 +1,5 @@
 // Runs the server-backed suites against a disposable database: node tests/run.mjs [api|ui|all|bench|restore|config]
+// or, for a built package: node tests/run.mjs package <folder>
 // TEST_DATABASE_URL must point to a local database whose name ends in "_test"; it is dropped and recreated.
 // Build first (npm run build). REDIS_URL is optional.
 import { spawn } from "node:child_process";
@@ -28,12 +29,13 @@ async function resetDatabase() {
 
 const run = (args, opt) => new Promise(resolve => spawn(process.execPath, args, { stdio: "inherit", ...opt }).on("exit", code => resolve(code ?? 1)));
 
-async function suite(file) {
+async function suite(file, packageDir) {
   await resetDatabase();
   const data = fs.mkdtempSync(path.join(os.tmpdir(), "idx-data-")), logFile = path.join(data, "server.log"), log = fs.openSync(logFile, "w");
-  const server = spawn(process.execPath, ["dist/main.js"], {
-    cwd: path.join(root, "apps/api"), stdio: ["ignore", log, log],
-    env: { ...process.env, DATABASE_URL: url.href, DATA_DIR: data, WEB_DIR: path.join(root, "apps/web/out"), HOST: "127.0.0.1", PORT: String(port),
+  // A package is started the way Plesk starts it, with its own web and migration folders.
+  const server = spawn(process.execPath, [packageDir ? "app.cjs" : "dist/main.js"], {
+    cwd: packageDir || path.join(root, "apps/api"), stdio: ["ignore", log, log],
+    env: { ...process.env, DATABASE_URL: url.href, DATA_DIR: data, ...(packageDir ? {} : { WEB_DIR: path.join(root, "apps/web/out") }), HOST: "127.0.0.1", PORT: String(port),
       SEED_ON_FIRST_START: "true", AUTO_MIGRATE: "true", PUBLIC_READ: "true", OPENAPI_DOCS: "true", TRUST_PROXY: "1", HSTS_MAX_AGE: "300" },
   });
   const exited = new Promise(resolve => server.on("exit", resolve));
@@ -58,4 +60,8 @@ if (which == "api" || which == "all") failed |= await suite("api.test.mjs");
 if (which == "ui" || which == "all") failed |= await suite("ui.test.cjs");
 if (which == "bench") failed |= await suite("bench.mjs");
 if (which == "restore") failed |= await suite("restore-drill.mjs");
+if (which == "package") {
+  if (!process.argv[3]) { console.error("Give the package folder: node tests/run.mjs package <folder>"); process.exit(2); }
+  failed |= await suite("package-smoke.mjs", path.resolve(process.argv[3]));
+}
 process.exit(failed ? 1 : 0);

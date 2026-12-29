@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: source
+
+env:
+  # `prisma generate` wants an address while building; nothing connects to it.
+  DATABASE_URL: mysql://build:build@127.0.0.1:3306/build
+
+jobs:
+  test:
+    name: Build and test (${{ matrix.db }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        db: ["mariadb:11.4", "mysql:8.4"]
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          # A throwaway database inside this job, so there is no password to store. Not for any real server.
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+          MYSQL_ALLOW_EMPTY_PASSWORD: "1"
+          # Not UTC on purpose: stored times must not depend on the database's time zone.
+          TZ: Africa/Addis_Ababa
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mariadb-admin ping -h 127.0.0.1 || mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: source/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck -w @idx/web
+      - name: Config, API and page checks
+        run: node tests/run.mjs all
+        env: { TEST_DATABASE_URL: "mysql://root@127.0.0.1:3306/idx_test" }
+      - name: API checks with Redis
+        run: node tests/run.mjs api
+        env: { TEST_DATABASE_URL: "mysql://root@127.0.0.1:3306/idx_test", REDIS_URL: "redis://127.0.0.1:6379" }
+      - name: Backup and restore drill
+        if: startsWith(matrix.db, 'mariadb')
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mariadb-client
+          node tests/run.mjs restore
+        env: { TEST_DATABASE_URL: "mysql://root@127.0.0.1:3306/idx_test" }
+
+  # Separate from the tests, so a newly published advisory is not mistaken for a broken change.
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm audit --omit=dev --audit-level=moderate
+
+  package:
+    name: Package smoke test
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      db:
+        image: mariadb:11.4
+        env: { MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1" }
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mariadb-admin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      # The oldest supported runtime line.
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: source/package-lock.json }
+      - run: npm ci
+      - run: npm run package
+      - name: Start the unzipped package
+        run: |
+          unzip -q release/industry-directory-node-*.zip -d "$RUNNER_TEMP/pkg"
+          node tests/run.mjs package "$RUNNER_TEMP/pkg/industry-directory-node"
+        env: { TEST_DATABASE_URL: "mysql://root@127.0.0.1:3306/idx_test" }
