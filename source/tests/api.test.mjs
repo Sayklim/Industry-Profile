@@ -37,8 +37,13 @@ r = await anon.req("POST", "setup", { key, username: "admin", name: "Admin", pas
 ok(r.s == 400 && r.j.error == "pw_short", "setup refuses a short password");
 r = await anon.req("POST", "setup", { key, username: "admin", name: "Admin", password: "correct horse battery" }, { noCsrf: true });
 ok(r.s == 403 && r.j.error == "csrf", "setup needs CSRF token");
-r = await anon.req("POST", "setup", { key, username: "Admin", name: "Admin User", password: "correct horse battery" });
-ok(r.s == 200 && r.j.ok, "setup creates the first admin");
+// several people pressing the button at the same moment must still give exactly one admin
+await Promise.all([1, 2, 3, 4].map(() => anon.session())); // warm connections, so the requests really overlap
+const names = ["Admin", "admin_b", "admin_c", "admin_d"];
+const race = await Promise.all(names.map(username => anon.req("POST", "setup", { key, username, name: "Admin User", password: "correct horse battery" })));
+const wins = race.filter(x => x.s == 200 && x.j.ok).length;
+ok(wins == 1 && race.every(x => [200, 403, 409].includes(x.s)), "concurrent setup creates exactly one admin, got " + race.map(x => x.s + " " + (x.j?.error || "ok")).join(" / "));
+const ADMIN = names[Math.max(0, race.findIndex(x => x.s == 200))].toLowerCase();
 ok(!fs.existsSync(DATA + "/setup-key.txt"), "setup key file removed");
 r = await anon.req("POST", "setup", { key, username: "admin2", name: "X", password: "correct horse battery" });
 ok(r.s == 409, "setup closed after first admin");
@@ -52,9 +57,9 @@ r = await anon.req("GET", "users"); ok(r.s == 401, "anonymous cannot list users"
 r = await anon.req("GET", "names?ids=x"); ok(r.s == 401, "anonymous cannot read names");
 
 // ---- sign in ----
-r = await adm.login("admin", "wrong password!!"); ok(r.s == 401 && r.j.error == "bad_login", "wrong password refused");
+r = await adm.login(ADMIN, "wrong password!!"); ok(r.s == 401 && r.j.error == "bad_login", "wrong password refused");
 r = await adm.login("nobody", "wrong password!!"); ok(r.s == 401 && r.j.error == "bad_login", "unknown user gives the same answer");
-r = await adm.login("ADMIN ", "correct horse battery"); ok(r.s == 200 && r.j.user.role == "admin", "admin signs in (username case and spaces ignored)");
+r = await adm.login(ADMIN.toUpperCase() + " ", "correct horse battery"); ok(r.s == 200 && r.j.user.role == "admin", "admin signs in (username case and spaces ignored)");
 const sid = adm.jar.idx_sid; ok(sid && sid.length >= 40, "session cookie set");
 r = await adm.req("POST", "profiles", PROFILE, { noCsrf: true }); ok(r.s == 403 && r.j.error == "csrf", "write without CSRF refused");
 r = await adm.req("POST", "profiles", PROFILE, { origin: "https://evil.example" }); ok(r.s == 403 && r.j.error == "origin", "write from another origin refused");
@@ -145,7 +150,7 @@ const signUp = async (by, p) => { // create p as an admin and get it past the fo
   const c = await by.c.req("POST", "users", { username: p.u, name: p.u, role: "admin", password: "temporary pass 123" }); p.id = c.j.user.id;
   await p.c.login(p.u, "temporary pass 123"); await p.c.req("POST", "auth/password", { current: "temporary pass 123", password: p.pw });
 };
-const pair = [{ c: adm, id: me.id, u: "admin", pw: "correct horse battery" }, { c: a2, u: "admin2", pw: "second admin password" }];
+const pair = [{ c: adm, id: me.id, u: ADMIN, pw: "correct horse battery" }, { c: a2, u: "admin2", pw: "second admin password" }];
 await signUp(pair[0], pair[1]);
 for (const how of ["PATCH", "PATCH", "PATCH", "DELETE"]) {
   await Promise.all(pair.map(p => p.c.session())); // two warm connections, so the requests really overlap
@@ -162,8 +167,8 @@ r = await adm.req("DELETE", "users/" + pair[1].id); ok(r.s == 200, "second admin
 
 // ---- sign-in limits ----
 const lk = new Client();
-for (let i = 0; i < 5; i++) await lk.login("admin", "not the password " + i);
-r = await lk.login("admin", "correct horse battery"); ok(r.s == 429 && r.j.error == "locked", "5 wrong passwords lock the username");
+for (let i = 0; i < 5; i++) await lk.login(ADMIN, "not the password " + i);
+r = await lk.login(ADMIN, "correct horse battery"); ok(r.s == 429 && r.j.error == "locked", "5 wrong passwords lock the username");
 r = await adm.req("POST", "auth/logout"); ok(r.s == 200, "logout");
 r = await adm.req("GET", "users"); ok(r.s == 401, "after logout no access");
 const old = new Client(); old.jar.idx_sid = sid; r = await old.session(); ok(r.j.user === null, "old session token no longer works");

@@ -65,6 +65,9 @@ Note: the 2027-01-05 heading above was mis-dated; the workstation date for this 
 - npm overrides for effect, mysql2, unzipper and uuid; audit findings 7 to 0. See `DEPENDENCY_REMEDIATION.md`.
 - The web app now imports the ExcelJS browser bundle explicitly.
 
+### TASK-009 — Completed
+- Fixed a race in which concurrent first-run setup requests with the key could each create an admin. The password is now hashed before the transaction.
+
 ### TASK-008 — Completed
 - Fixed a race in which two admins demoting or deleting each other at once could leave no active admin. The check and the write now run in one transaction with the user rows locked.
 

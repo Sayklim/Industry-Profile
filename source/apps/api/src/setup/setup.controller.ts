@@ -45,9 +45,12 @@ export class SetupController implements OnApplicationBootstrap {
     if (!name) throw new ApiError(400, "nameErr");
     const p = passwordProblem(b.password, username); if (p) throw new ApiError(400, p);
     const id = newId("u");
+    const passwordHash = await hashPassword(b.password); // slow on purpose, so done before the lock is taken
     await this.db.$transaction(async tx => {
+      // There is no user row to lock yet, so concurrent setups queue on one fixed row, held until commit.
+      await tx.$executeRaw`INSERT INTO kv_store (k, v, exp) VALUES ('setup-lock', '', UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE v = ''`;
       if ((await tx.user.count()) > 0) throw new ApiError(409, "setup_done");
-      await tx.user.create({ data: { id, username, name, email: b.email?.trim() || null, role: "admin", passwordHash: await hashPassword(b.password) } });
+      await tx.user.create({ data: { id, username, name, email: b.email?.trim() || null, role: "admin", passwordHash } });
     });
     fs.rmSync(keyFile(), { force: true });
     await this.audit.log(id, "setup_admin", "users", id, username, clientIp(req));
