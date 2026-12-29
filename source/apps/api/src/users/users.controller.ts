@@ -4,6 +4,7 @@ import type { Request } from "express";
 import { AuditService } from "../common/audit.service.js";
 import { ApiError } from "../common/errors.js";
 import { PrismaService } from "../common/prisma.service.js";
+import type { Prisma } from "../generated/prisma/client.js";
 import { EditUserDto, NewUserDto } from "../auth/dto.js";
 import { hashPassword, normUser, passwordProblem, tempPassword, USERNAME_RE } from "../auth/passwords.js";
 import { clientIp, CurrentUser, Me, MinRole } from "../auth/roles.js";
@@ -18,10 +19,21 @@ const pub = (u: any) => ({ id: u.id, username: u.username, name: u.name, email: 
 export class UsersController {
   constructor(private db: PrismaService, private audit: AuditService) {}
 
+  /**
+   * Runs a change that may remove an admin with the user rows locked, so two such changes run one after
+   * the other and cannot both pass the last-admin check.
+   */
+  private userLocked<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) {
+    return this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM users ORDER BY id FOR UPDATE`; // every caller locks in the same order
+      return fn(tx);
+    });
+  }
+
   /** Refuses a change that would leave no active admin. */
-  private async keepAdmin(changingId: string, stillAdmin: boolean) {
+  private async keepAdmin(tx: Prisma.TransactionClient, changingId: string, stillAdmin: boolean) {
     if (stillAdmin) return;
-    const n = await this.db.user.count({ where: { role: "admin", active: true, id: { not: changingId } } });
+    const n = await tx.user.count({ where: { role: "admin", active: true, id: { not: changingId } } });
     if (!n) throw new ApiError(400, "last_admin");
   }
 
@@ -44,14 +56,16 @@ export class UsersController {
 
   @Patch("users/:id") @MinRole("admin") @ApiOperation({ summary: "Change name, email, role or active (admin only)" })
   async edit(@Param("id") id: string, @Body() b: EditUserDto, @CurrentUser() me: Me, @Req() req: Request) {
-    const u = await this.db.user.findUnique({ where: { id } }); if (!u) throw new ApiError(404, "not_found");
-    const role = b.role ?? u.role, active = b.active ?? u.active;
-    if (u.role == "admin" && u.active) await this.keepAdmin(id, role == "admin" && active);
-    const data: any = {};
-    if (b.name != null) { if (!b.name.trim()) throw new ApiError(400, "nameErr"); data.name = b.name.trim(); }
-    if (b.email != null) { const e = b.email.trim(); if (e && !EMAIL_RE.test(e)) throw new ApiError(400, "emailErr"); data.email = e || null; }
-    if (role != u.role || active != u.active) { data.role = role; data.active = active; data.sessionGen = { increment: 1 }; } // signs them out
-    const nu = await this.db.user.update({ where: { id }, data });
+    const { u, role, active, nu } = await this.userLocked(async tx => {
+      const u = await tx.user.findUnique({ where: { id } }); if (!u) throw new ApiError(404, "not_found");
+      const role = b.role ?? u.role, active = b.active ?? u.active;
+      if (u.role == "admin" && u.active) await this.keepAdmin(tx, id, role == "admin" && active);
+      const data: any = {};
+      if (b.name != null) { if (!b.name.trim()) throw new ApiError(400, "nameErr"); data.name = b.name.trim(); }
+      if (b.email != null) { const e = b.email.trim(); if (e && !EMAIL_RE.test(e)) throw new ApiError(400, "emailErr"); data.email = e || null; }
+      if (role != u.role || active != u.active) { data.role = role; data.active = active; data.sessionGen = { increment: 1 }; } // signs them out
+      return { u, role, active, nu: await tx.user.update({ where: { id }, data }) };
+    });
     await this.audit.bump("users"); await this.audit.log(me.id, "user_edit", "users", id, `${u.username}: ${role}${active ? "" : ", disabled"}`, clientIp(req));
     return pub(nu);
   }
@@ -68,9 +82,12 @@ export class UsersController {
   @Delete("users/:id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Delete a user (not yourself, not the last admin)" })
   async remove(@Param("id") id: string, @CurrentUser() me: Me, @Req() req: Request) {
     if (id == me.id) throw new ApiError(400, "self");
-    const u = await this.db.user.findUnique({ where: { id } }); if (!u) throw new ApiError(404, "not_found");
-    if (u.role == "admin" && u.active) await this.keepAdmin(id, false);
-    await this.db.user.delete({ where: { id } });
+    const u = await this.userLocked(async tx => {
+      const u = await tx.user.findUnique({ where: { id } }); if (!u) throw new ApiError(404, "not_found");
+      if (u.role == "admin" && u.active) await this.keepAdmin(tx, id, false);
+      await tx.user.delete({ where: { id } });
+      return u;
+    });
     await this.audit.bump("users"); await this.audit.log(me.id, "user_delete", "users", id, u.username, clientIp(req));
     return { ok: true };
   }

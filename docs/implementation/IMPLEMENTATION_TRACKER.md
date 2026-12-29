@@ -24,7 +24,7 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 | TASK-005 | Create dependency remediation decision matrix | 1 | P0 | TASK-002 | M | Completed | PASS — matrix recorded | DEPENDENCY_REMEDIATION.md |
 | TASK-006 | Apply staged dependency upgrades | 1 | P0 | TASK-005 | L | Completed | PASS — audit 0; build; API 75/75; UI 56/56 | 4 overrides; packaged artifacts need rebuild on Linux |
 | TASK-007 | Require and validate profile revisions | 1 | P0 | TASK-002 | S | Completed | PASS — API 81/81; UI 56/56 | Missing/invalid rev now 400 `invalid` (breaking for API clients that omit rev) |
-| TASK-008 | Atomic last-admin enforcement | 1 | P0 | TASK-002 | M | Not Started | Not run | Concurrency test required |
+| TASK-008 | Atomic last-admin enforcement | 1 | P0 | TASK-002 | M | Completed | PASS — race reproduced before fix; API 86/86 six times, UI 56/56 | Row locks on `users` inside one transaction |
 | TASK-009 | Harden setup bootstrap concurrency | 1 | P0 | TASK-002, TASK-008 | M | Not Started | Not run | Exactly one setup success expected |
 | TASK-010 | Harden security headers and HSTS policy | 1 | P1 | TASK-013 | M | Not Started | Not run | Verify HTTPS and proxy assumptions |
 | TASK-011 | Upload decode, normalize and dimension validation | 1 | P1 | TASK-005/TASK-006, TASK-002 | L | Not Started | Not run | Preserve upload IDs |

@@ -139,6 +139,27 @@ r = await adm.req("DELETE", "profiles/" + p1.id); ok(r.s == 200, "admin deletes 
 r = await adm.req("GET", "audit?limit=50"); ok(r.s == 200 && ["create", "update", "delete", "login", "user_create", "setup_admin"].every(a => r.j.some(x => x.action == a)), "change log records actions");
 r = await anon.req("GET", "rev"); ok(r.s == 200 && r.j.profiles > 1, "change counters");
 
+// ---- two admins removing each other at the same moment ----
+const a2 = new Client();
+const signUp = async (by, p) => { // create p as an admin and get it past the forced password change
+  const c = await by.c.req("POST", "users", { username: p.u, name: p.u, role: "admin", password: "temporary pass 123" }); p.id = c.j.user.id;
+  await p.c.login(p.u, "temporary pass 123"); await p.c.req("POST", "auth/password", { current: "temporary pass 123", password: p.pw });
+};
+const pair = [{ c: adm, id: me.id, u: "admin", pw: "correct horse battery" }, { c: a2, u: "admin2", pw: "second admin password" }];
+await signUp(pair[0], pair[1]);
+for (const how of ["PATCH", "PATCH", "PATCH", "DELETE"]) {
+  await Promise.all(pair.map(p => p.c.session())); // two warm connections, so the requests really overlap
+  const res = await Promise.all(pair.map((p, i) => p.c.req(how, "users/" + pair[1 - i].id, how == "PATCH" ? { role: "editor" } : undefined)));
+  const won = res.findIndex(x => x.s == 200), lost = res[1 - won];
+  const safe = res.filter(x => x.s == 200).length == 1 && (lost.s == 401 || lost.s == 403 || lost.j.error == "last_admin");
+  ok(safe, `concurrent ${how}: exactly one admin survives, got ${res.map(x => x.s + " " + (x.j?.error || "ok")).join(" / ")}`);
+  if (!safe) break;
+  const w = pair[won], l = pair[1 - won];
+  if (how == "PATCH") { await w.c.req("PATCH", "users/" + l.id, { role: "admin" }); await l.c.login(l.u, l.pw); }
+  else await signUp(w, l);
+}
+r = await adm.req("DELETE", "users/" + pair[1].id); ok(r.s == 200, "second admin removed again");
+
 // ---- sign-in limits ----
 const lk = new Client();
 for (let i = 0; i < 5; i++) await lk.login("admin", "not the password " + i);
