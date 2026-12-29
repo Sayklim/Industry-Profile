@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req } from "@nestjs/common";
-import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { cleanList, cleanProfile, makeSel, newId, Profile, vrec } from "@idx/shared";
 import type { Request } from "express";
 import { AuditService } from "../common/audit.service.js";
 import { ApiError } from "../common/errors.js";
 import { PrismaService } from "../common/prisma.service.js";
 import { clientIp, CurrentUser, Me, MinRole } from "../auth/roles.js";
-import { ProfileDto, ProfileOut } from "./docs.dto.js";
+import { ProfileDto, ProfileOut, ProfileUpdateDto } from "./docs.dto.js";
+import { OkOut } from "./responses.dto.js";
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 export const toOut = (r: { id: string; data: string; rev: number; updatedAt: Date; updatedBy: string | null }) => {
@@ -43,7 +44,7 @@ export class ProfilesController {
   }
   private cols(p: Profile) { return { name: (p.name || "").slice(0, 255), sector: (p.sector || "").slice(0, 190), region: (p.region || "").slice(0, 190), city: (p.city || "").slice(0, 190) }; }
 
-  @Post() @MinRole("editor") @ApiOperation({ summary: "Register a company (editor or admin)" }) @ApiBody({ type: ProfileDto }) @ApiOkResponse({ type: ProfileOut })
+  @Post() @MinRole("editor") @ApiOperation({ summary: "Register a company (editor or admin)" }) @ApiBody({ type: ProfileDto }) @ApiCreatedResponse({ type: ProfileOut })
   async create(@Body() body: any, @CurrentUser() me: Me, @Req() req: Request) {
     const p = await this.check(body), id = newId();
     const r = await this.db.profile.create({ data: { id, data: JSON.stringify({ ...p, updatedBy: me.id }), ...this.cols(p), createdBy: me.id, updatedBy: me.id } });
@@ -51,7 +52,7 @@ export class ProfilesController {
     return toOut(r);
   }
 
-  @Put(":id") @MinRole("editor") @ApiOperation({ summary: "Update a company (editor or admin); send the rev you started from" }) @ApiBody({ type: ProfileDto }) @ApiOkResponse({ type: ProfileOut })
+  @Put(":id") @MinRole("editor") @ApiOperation({ summary: "Update a company (editor or admin); send the rev you started from" }) @ApiBody({ type: ProfileUpdateDto }) @ApiOkResponse({ type: ProfileOut })
   async update(@Param("id") id: string, @Body() body: any, @CurrentUser() me: Me, @Req() req: Request) {
     const cur = ID_RE.test(id) ? await this.db.profile.findUnique({ where: { id } }) : null;
     if (!cur) throw new ApiError(404, "not_found");
@@ -67,7 +68,7 @@ export class ProfilesController {
     return toOut(await this.db.profile.findUniqueOrThrow({ where: { id } }));
   }
 
-  @Delete(":id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Delete a company (admin only)" })
+  @Delete(":id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Delete a company (admin only)" }) @ApiOkResponse({ type: OkOut })
   async remove(@Param("id") id: string, @CurrentUser() me: Me, @Req() req: Request) {
     const cur = ID_RE.test(id) ? await this.db.profile.findUnique({ where: { id } }) : null;
     if (!cur) throw new ApiError(404, "not_found");

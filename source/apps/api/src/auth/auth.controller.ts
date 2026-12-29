@@ -8,6 +8,7 @@ import { KvService } from "../common/kv.js";
 import { PrismaService } from "../common/prisma.service.js";
 import { config } from "../config.js";
 import { LoginDto, PasswordDto, SessionOut } from "./dto.js";
+import { LogoutOut, OkOut } from "../docs/responses.dto.js";
 import { burn, hashPassword, normUser, passwordProblem, verifyPassword } from "./passwords.js";
 import { clientIp, Me, MinRole } from "./roles.js";
 import { SessionService } from "./session.service.js";
@@ -52,7 +53,7 @@ export class AuthController {
     return { user: { id: u.id, username: u.username, name: u.name, email: u.email, role: u.role, mustChange: u.mustChange }, csrf: s.csrf, publicRead: config.publicRead, setupNeeded: false };
   }
 
-  @Post("auth/logout") @HttpCode(200) @MinRole("none") @ApiOperation({ summary: "Sign out" })
+  @Post("auth/logout") @HttpCode(200) @MinRole("none") @ApiOperation({ summary: "Sign out" }) @ApiOkResponse({ type: LogoutOut })
   async logout(@Req() req: Request & { me?: Me }, @Res({ passthrough: true }) res: Response) {
     if (req.me) await this.audit.log(req.me.id, "logout", "users", req.me.id, null, clientIp(req));
     await this.sessions.destroy(req, res);
@@ -60,7 +61,7 @@ export class AuthController {
   }
 
   @Post("auth/password") @HttpCode(200) @MinRole("none")
-  @ApiOperation({ summary: "Change your own password (signs out your other devices)" })
+  @ApiOperation({ summary: "Change your own password (signs out your other devices)" }) @ApiOkResponse({ type: OkOut })
   async password(@Body() b: PasswordDto, @Req() req: Request & { me?: Me; sess?: any }) {
     if (!req.me) throw new ApiError(401, "login");
     const kv = this.kvs.kv, key = "fail:pw:" + req.me.id;

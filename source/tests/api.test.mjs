@@ -177,6 +177,16 @@ for (const how of ["PATCH", "PATCH", "PATCH", "DELETE"]) {
 }
 r = await adm.req("DELETE", "users/" + pair[1].id); ok(r.s == 200, "second admin removed again");
 
+// ---- response conventions (docs/implementation/API_CONVENTIONS.md): field names the web app relies on ----
+const has = (o, keys) => !!o && keys.every(k => k in o);
+r = await adm.req("GET", "profiles"); ok(Array.isArray(r.j) && has(r.j[0], ["id", "rev", "updated", "name", "sector", "region"]), "profile list is a plain array");
+r = await adm.req("GET", "users"); ok(Array.isArray(r.j) && has(r.j[0], ["id", "username", "name", "email", "role", "active", "mustChange", "lastLoginAt", "createdAt"]) && !("passwordHash" in r.j[0]), "user fields");
+r = await adm.req("GET", "audit?limit=1"); ok(Array.isArray(r.j) && r.j.length == 1 && has(r.j[0], ["at", "who", "action", "coll", "docId", "detail", "ip"]), "audit fields");
+r = await adm.req("GET", "session"); ok(has(r.j, ["user", "csrf", "publicRead", "setupNeeded"]) && has(r.j.user, ["id", "username", "name", "role", "mustChange"]), "session fields");
+r = await adm.req("GET", "profiles/no-such-id"); ok(r.s == 404 && JSON.stringify(r.j) == '{"error":"not_found"}', "not found shape");
+r = await adm.req("POST", "users", { username: "x", nope: 1 }); ok(r.s == 400 && r.j.error == "invalid" && Array.isArray(r.j.details), "request shape error");
+r = await adm.req("POST", "profiles", {}); ok(r.s == 400 && r.j.error == "invalid" && Array.isArray(r.j.fields?.[0]), "content rule error");
+
 // ---- sign-in limits ----
 const lk = new Client();
 for (let i = 0; i < 5; i++) await lk.login(ADMIN, "not the password " + i);
@@ -194,6 +204,16 @@ for (const p of ["/", "/api/health", "/no-such-page"]) {
 
 // ---- docs and health ----
 r = await fetch(BASE + "/api/openapi.json"); const oa = await r.json(); ok(r.status == 200 && oa.paths["/api/profiles"] && oa.paths["/api/auth/login"], "OpenAPI document");
+const ref = s => s?.$ref?.split("/").pop() || (s?.items && "list of " + ref(s.items));
+const bodyOf = (p, m) => ref(oa.paths[p]?.[m]?.requestBody?.content?.["application/json"]?.schema);
+const okOf = (p, m, code = 200) => ref(oa.paths[p]?.[m]?.responses?.[code]?.content?.["application/json"]?.schema);
+ok(bodyOf("/api/profiles/{id}", "put") == "ProfileUpdateDto" && oa.components.schemas.ProfileUpdateDto.required.includes("rev") && !oa.components.schemas.ProfileDto.required.includes("rev"), "OpenAPI: profile update requires rev, create does not");
+ok(bodyOf("/api/users/{id}", "patch") == "EditUserDto" && okOf("/api/users/{id}", "patch") == "AdminUserOut", "OpenAPI: user update");
+for (const [p, name] of [["/api/profiles", "ProfileOut"], ["/api/news", "NewsOut"], ["/api/users", "AdminUserOut"], ["/api/audit", "AuditOut"]])
+  ok(okOf(p, "get") == "list of " + name, "OpenAPI: list " + p);
+ok(okOf("/api/profiles", "post", 201) == "ProfileOut", "OpenAPI: create answers 201");
+ok(Object.values(oa.paths).every(ops => Object.values(ops).every(o => ref(o.responses.default?.content["application/json"].schema) == "ErrorOut")) && oa.components.schemas.ErrorOut, "OpenAPI: error shape on every route");
+ok(Object.values(oa.paths).every(ops => Object.values(ops).every(o => Object.keys(o.responses).some(c => c.startsWith("2")))), "OpenAPI: every route has a success response");
 r = await anon.req("GET", "health"); ok(r.s == 200 && r.j.db && r.j.storeOk, "health");
 console.log(`API checks: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

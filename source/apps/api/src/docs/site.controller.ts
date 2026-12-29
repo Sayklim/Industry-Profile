@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Put, Req } from "@nestjs/common";
-import { ApiBody, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBody, ApiExtraModels, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from "@nestjs/swagger";
+import { BilingualText, OkOut, SiteListBody, SiteOut } from "./responses.dto.js";
 import { cleanList, HOMEK, LONGK, str } from "@idx/shared";
 import type { Request } from "express";
 import { AuditService } from "../common/audit.service.js";
@@ -14,7 +15,7 @@ const IDS = ["home", "sector", "region"];
 export class SiteController {
   constructor(private db: PrismaService, private audit: AuditService) {}
 
-  @Get() @MinRole("public") @ApiOperation({ summary: "Site content: home text and the sector and region lists (missing = defaults)" })
+  @Get() @MinRole("public") @ApiOperation({ summary: "Site content: home text and the sector and region lists (missing = defaults)" }) @ApiOkResponse({ type: SiteOut })
   async all() {
     const out: Record<string, any> = { home: null, sector: null, region: null, updated: {} };
     for (const r of await this.db.siteDoc.findMany()) {
@@ -25,7 +26,13 @@ export class SiteController {
   }
 
   @Put(":id") @MinRole("admin") @ApiOperation({ summary: "Save home text (id home) or a list (id sector or region); admin only" })
-  @ApiBody({ schema: { example: { items: [{ key: "ምግብና መጠጥ", am: "ምግብና መጠጥ", en: "Food and beverage", hidden: false }] } } })
+  @ApiExtraModels(SiteListBody, BilingualText)
+  @ApiBody({ schema: {
+    description: "sector, region: a list of items. home: an object of texts by name.",
+    oneOf: [{ $ref: getSchemaPath(SiteListBody) }, { type: "object", additionalProperties: { $ref: getSchemaPath(BilingualText) } }],
+    example: { items: [{ key: "ምግብና መጠጥ", am: "ምግብና መጠጥ", en: "Food and beverage", hidden: false }] },
+  } })
+  @ApiOkResponse({ description: "The stored value, with its time of change in `updated`", schema: { type: "object" } })
   async save(@Param("id") id: string, @Body() body: any, @CurrentUser() me: Me, @Req() req: Request) {
     if (!IDS.includes(id)) throw new ApiError(404, "not_found");
     let data: any;
@@ -51,7 +58,7 @@ export class SiteController {
     return data;
   }
 
-  @Delete(":id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Restore the defaults (admin only)" })
+  @Delete(":id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Restore the defaults (admin only)" }) @ApiOkResponse({ type: OkOut })
   async restore(@Param("id") id: string, @CurrentUser() me: Me, @Req() req: Request) {
     if (!IDS.includes(id)) throw new ApiError(404, "not_found");
     await this.db.siteDoc.deleteMany({ where: { id } });

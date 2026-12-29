@@ -1,7 +1,8 @@
 // First run: while there are no users, a one-time key is written to DATA_DIR/setup-key.txt and the first admin
 // can be created with it (there is no default password). The key file is deleted once an admin exists.
 import { Body, Controller, Get, HttpCode, Logger, OnApplicationBootstrap, Post, Req } from "@nestjs/common";
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { OkOut, SetupStateOut } from "../docs/responses.dto.js";
 import { Throttle } from "@nestjs/throttler";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,11 +32,11 @@ export class SetupController implements OnApplicationBootstrap {
     this.log.warn(`No users yet. Open /setup/ in the browser and use the key in ${keyFile()}`);
   }
 
-  @Get() @MinRole("none") @ApiOperation({ summary: "Whether first setup is still open" })
+  @Get() @MinRole("none") @ApiOperation({ summary: "Whether first setup is still open" }) @ApiOkResponse({ type: SetupStateOut })
   async state() { return { needed: (await this.db.user.count()) == 0 }; }
 
   @Post() @HttpCode(200) @MinRole("none") @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: "Create the first admin with the setup key" })
+  @ApiOperation({ summary: "Create the first admin with the setup key" }) @ApiOkResponse({ type: OkOut })
   async create(@Body() b: SetupDto, @Req() req: Request) {
     if ((await this.db.user.count()) > 0) throw new ApiError(409, "setup_done");
     let want = ""; try { want = fs.readFileSync(keyFile(), "utf8").trim(); } catch {}

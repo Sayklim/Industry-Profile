@@ -3,7 +3,8 @@
 // back with a fixed type.
 import { Controller, Get, Param, Post, Req, Res, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBody, ApiConsumes, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from "@nestjs/swagger";
+import { UploadOut } from "../docs/responses.dto.js";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -29,7 +30,7 @@ function sniff(b: Buffer): string | null {
 export class UploadsController {
   constructor(private db: PrismaService, private audit: AuditService) { fs.mkdirSync(dir(), { recursive: true }); }
 
-  @Post() @MinRole("editor") @ApiOperation({ summary: "Upload an image (PNG, JPEG or WebP, at most UPLOAD_MAX_MB)" })
+  @Post() @MinRole("editor") @ApiOperation({ summary: "Upload an image (PNG, JPEG or WebP, at most UPLOAD_MAX_MB)" }) @ApiCreatedResponse({ type: UploadOut })
   @ApiConsumes("multipart/form-data") @ApiBody({ schema: { type: "object", properties: { file: { type: "string", format: "binary" } } } })
   @UseInterceptors(FileInterceptor("file", { storage: memoryStorage(), limits: { fileSize: config.uploadMaxMb * 1024 * 1024, files: 1 } }))
   async upload(@UploadedFile() f: Express.Multer.File | undefined, @CurrentUser() me: Me, @Req() req: Request) {
@@ -44,6 +45,7 @@ export class UploadsController {
   }
 
   @Get(":id") @MinRole("public") @ApiOperation({ summary: "An uploaded image" })
+  @ApiProduces("image/png", "image/jpeg", "image/webp") @ApiOkResponse({ schema: { type: "string", format: "binary" } })
   async get(@Param("id") id: string, @Res() res: Response) {
     const u = /^[A-Za-z0-9_-]{8,40}$/.test(id) ? await this.db.upload.findUnique({ where: { id } }) : null;
     const file = u && path.join(dir(), u.id);

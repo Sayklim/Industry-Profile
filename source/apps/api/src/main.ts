@@ -3,7 +3,8 @@ import "reflect-metadata";
 import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { DocumentBuilder, getSchemaPath, SwaggerModule } from "@nestjs/swagger";
+import { ErrorOut } from "./docs/responses.dto.js";
 import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
@@ -50,7 +51,9 @@ async function main() {
     const doc = SwaggerModule.createDocument(app, new DocumentBuilder()
       .setTitle("Industry directory API (የኢንዱስትሪ ማውጫ)").setVersion("1.0.0")
       .setDescription("Sign in with POST /api/auth/login (a session cookie is set). Every POST, PUT, PATCH and DELETE needs the X-CSRF-Token header with the csrf value from GET /api/session. Roles: viewer < editor < admin.")
-      .addCookieAuth("idx_sid").addApiKey({ type: "apiKey", in: "header", name: "X-CSRF-Token" }, "csrf").build());
+      .addCookieAuth("idx_sid").addApiKey({ type: "apiKey", in: "header", name: "X-CSRF-Token" }, "csrf")
+      .addGlobalResponse({ status: "default", description: "Any error", content: { "application/json": { schema: { $ref: getSchemaPath(ErrorOut) } } } })
+      .build(), { extraModels: [ErrorOut] });
     SwaggerModule.setup("api/docs", app, doc, { jsonDocumentUrl: "api/openapi.json", swaggerOptions: { withCredentials: true } });
   }
 

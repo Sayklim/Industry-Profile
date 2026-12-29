@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from "@nestjs/common";
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { AdminUserOut, AuditOut, NewUserOut, OkOut, TempPasswordOut } from "../docs/responses.dto.js";
 import type { Request } from "express";
 import { AuditService } from "../common/audit.service.js";
 import { ApiError } from "../common/errors.js";
@@ -37,10 +38,10 @@ export class UsersController {
     if (!n) throw new ApiError(400, "last_admin");
   }
 
-  @Get("users") @MinRole("admin") @ApiOperation({ summary: "List users (admin only)" })
+  @Get("users") @MinRole("admin") @ApiOperation({ summary: "List users (admin only)" }) @ApiOkResponse({ type: [AdminUserOut] })
   async list() { return (await this.db.user.findMany({ orderBy: { createdAt: "asc" } })).map(pub); }
 
-  @Post("users") @MinRole("admin") @ApiOperation({ summary: "Add a user; without a password a temporary one is returned once" })
+  @Post("users") @MinRole("admin") @ApiOperation({ summary: "Add a user; without a password a temporary one is returned once" }) @ApiCreatedResponse({ type: NewUserOut })
   async create(@Body() b: NewUserDto, @CurrentUser() me: Me, @Req() req: Request) {
     const username = normUser(b.username), name = b.name.trim(), email = (b.email || "").trim() || null;
     if (!USERNAME_RE.test(username)) throw new ApiError(400, "usernameErr");
@@ -54,7 +55,7 @@ export class UsersController {
     return { user: pub(u), tempPassword: temp };
   }
 
-  @Patch("users/:id") @MinRole("admin") @ApiOperation({ summary: "Change name, email, role or active (admin only)" })
+  @Patch("users/:id") @MinRole("admin") @ApiOperation({ summary: "Change name, email, role or active (admin only)" }) @ApiOkResponse({ type: AdminUserOut })
   async edit(@Param("id") id: string, @Body() b: EditUserDto, @CurrentUser() me: Me, @Req() req: Request) {
     const { u, role, active, nu } = await this.userLocked(async tx => {
       const u = await tx.user.findUnique({ where: { id } }); if (!u) throw new ApiError(404, "not_found");
@@ -70,7 +71,7 @@ export class UsersController {
     return pub(nu);
   }
 
-  @Post("users/:id/reset") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "New temporary password (shown once); signs the user out everywhere" })
+  @Post("users/:id/reset") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "New temporary password (shown once); signs the user out everywhere" }) @ApiOkResponse({ type: TempPasswordOut })
   async reset(@Param("id") id: string, @CurrentUser() me: Me, @Req() req: Request) {
     const u = await this.db.user.findUnique({ where: { id } }); if (!u) throw new ApiError(404, "not_found");
     const temp = tempPassword();
@@ -79,7 +80,7 @@ export class UsersController {
     return { tempPassword: temp };
   }
 
-  @Delete("users/:id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Delete a user (not yourself, not the last admin)" })
+  @Delete("users/:id") @HttpCode(200) @MinRole("admin") @ApiOperation({ summary: "Delete a user (not yourself, not the last admin)" }) @ApiOkResponse({ type: OkOut })
   async remove(@Param("id") id: string, @CurrentUser() me: Me, @Req() req: Request) {
     if (id == me.id) throw new ApiError(400, "self");
     const u = await this.userLocked(async tx => {
@@ -92,7 +93,8 @@ export class UsersController {
     return { ok: true };
   }
 
-  @Get("audit") @MinRole("admin") @ApiOperation({ summary: "Change log, newest first (admin only)" })
+  @Get("audit") @MinRole("admin") @ApiOperation({ summary: "Change log, newest first (admin only)" }) @ApiOkResponse({ type: [AuditOut] })
+  @ApiQuery({ name: "limit", required: false, description: "1 to 1000, default 200" })
   async log(@Query("limit") limit = "200") {
     const n = Math.min(1000, Math.max(1, parseInt(String(limit), 10) || 200));
     const rows = await this.db.auditLog.findMany({ orderBy: { id: "desc" }, take: n });

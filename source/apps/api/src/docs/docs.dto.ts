@@ -27,11 +27,14 @@ export class ProfileDto {
   @ApiProperty() signer!: string; @ApiProperty() signerRole!: string; @ApiProperty({ description: "Must be true" }) consent!: boolean;
   @ApiPropertyOptional({ description: "On update: the version you started from; a newer stored version gives 409 conflict" }) rev?: number;
 }
+export class ProfileUpdateDto extends ProfileDto {
+  @ApiProperty({ minimum: 1, description: "The version you started from; a newer stored version gives 409 conflict" }) declare rev: number;
+}
 export class ProfileOut extends ProfileDto {
   @ApiProperty() id!: string; @ApiProperty({ description: "Last saved, ms since 1970" }) updated!: number;
   @ApiPropertyOptional() updatedBy?: string; @ApiProperty() declare rev: number;
 }
 export class NewsDto {
   @ApiPropertyOptional() titleAm?: string; @ApiPropertyOptional() titleEn?: string; @ApiPropertyOptional() bodyAm?: string; @ApiPropertyOptional() bodyEn?: string;
-  @ApiPropertyOptional({ description: "https:// only" }) link?: string; @ApiProperty() published!: boolean; @ApiProperty({ description: "ms since 1970" }) date!: number;
+  @ApiPropertyOptional({ description: "https:// only" }) link?: string; @ApiPropertyOptional({ default: true }) published?: boolean; @ApiPropertyOptional({ description: "ms since 1970; default: now" }) date?: number;
 }

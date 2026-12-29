@@ -65,6 +65,10 @@ Note: the 2027-01-05 heading above was mis-dated; the workstation date for this 
 - npm overrides for effect, mysql2, unzipper and uuid; audit findings 7 to 0. See `DEPENDENCY_REMEDIATION.md`.
 - The web app now imports the ExcelJS browser bundle explicitly.
 
+### TASK-015 — Completed
+- Added API_CONVENTIONS.md and compatibility tests for field names and error shapes.
+- OpenAPI now documents the profile update body (`rev` required), response shapes and the error shape. `POST /api/profiles` is documented as 201, which is what it already returned. No runtime behavior changed.
+
 ### TASK-014 — Completed (not yet run on a CI server)
 - Added a GitHub Actions workflow and a package smoke test (`node tests/run.mjs package <folder>`).
 

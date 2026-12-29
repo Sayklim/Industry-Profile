@@ -54,3 +54,8 @@
 - **Related task:** TASK-014
 - **Selected approach:** GitHub Actions, the backlog's suggested default (no remote is configured, so no other system is implied). Throwaway databases without passwords, read-only token, no secrets, nothing deployed or published.
 - **Consequences:** Move the steps if the project is hosted elsewhere. Actions are referenced by major version tag; pin them to commit hashes if required by policy.
+
+## D-010 — API contracts are documentation only
+- **Related task:** TASK-015
+- **Decision (approved by the owner, 2026-12-29):** Describe update, list and error contracts in OpenAPI without validating requests against the new classes. Leave pagination to TASK-022.
+- **Consequences:** Unknown fields keep being dropped as before. The classes can drift from the code; API tests check the routes and the main schemas.
