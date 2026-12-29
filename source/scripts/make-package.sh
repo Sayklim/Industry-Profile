@@ -50,7 +50,7 @@ for (const n of Object.keys(api.dependencies)) if (!n.startsWith("@idx/")) deps[
 const pkg = { name: "industry-directory", version: root.version, private: true, type: "module", description: root.description,
   engines: { node: ">=22.12" }, main: "dist/main.js",
   scripts: { start: "node dist/main.js", migrate: "node dist/cli.js migrate", seed: "node dist/cli.js seed", check: "node dist/cli.js check" },
-  dependencies: deps };
+  dependencies: deps, overrides: root.overrides };
 fs.writeFileSync(path.join(stage, "package.json"), JSON.stringify(pkg, null, 2) + "\n");
 JS
 (cd "$STAGE" && npm install --omit=dev --no-audit --no-fund --ignore-scripts=false >/dev/null)
