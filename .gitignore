@@ -15,6 +15,10 @@ source/**/.next/
 source/**/out/
 source/**/node_modules/
 source/**/tsconfig.tsbuildinfo
+# Prisma client: written by `prisma generate`, which every API build runs
+source/apps/api/src/generated/
+# Stale dependency snapshots left by earlier repair attempts
+node_modules.*/
 
 # Generated release archives and disposable snapshots
 release/

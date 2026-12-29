@@ -28,7 +28,7 @@ Status values: **Not Started**, **Ready**, **In Progress**, **Blocked**, **Under
 | TASK-009 | Harden setup bootstrap concurrency | 1 | P0 | TASK-002, TASK-008 | M | Completed | PASS — 4 admins before fix, exactly 1 after; API 86/86 five times, UI 56/56 | Concurrent setups queue on a `kv_store` row |
 | TASK-010 | Harden security headers and HSTS policy | 1 | P1 | TASK-013 | M | Completed | PASS — config 18/18, API 92/92, UI 56/56 | HSTS opt-in; CSP unchanged (D-007); no real proxy/browser scan |
 | TASK-011 | Upload decode, normalize and dimension validation | 1 | P1 | TASK-005/TASK-006, TASK-002 | L | Completed | PASS — API 102/102, UI 56/56, restore 10/10 | Upload IDs unchanged; Linux package not yet rebuilt |
-| TASK-012 | Add clean-source and artifact policy | 2 | P2 | TASK-001, TASK-002 | M | Not Started | Not run | Do not delete release bundles too early |
+| TASK-012 | Add clean-source and artifact policy | 2 | P2 | TASK-001, TASK-002 | M | Completed | PASS — clean worktree after build and tests | ARTIFACT_POLICY.md; nothing deleted; package smoke is a CI job, not run locally (no Linux) |
 | TASK-013 | Standardize environment configuration validation | 2 | P1 | TASK-002 | M | Completed | PASS — config 17/17, API 86/86, UI 56/56 | Variable names unchanged; invalid values now stop startup |
 | TASK-014 | Add CI build, type and test gates | 2 | P1 | TASK-002, TASK-004, TASK-012 | L | Not Started | Not run | No CI credentials in repository |
 | TASK-015 | Define API contract and response conventions | 2 | P1 | TASK-007, TASK-013 | M | Not Started | Not run | Preserve existing error codes |
