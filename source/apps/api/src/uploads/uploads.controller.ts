@@ -1,5 +1,6 @@
-// Images (logos and product pictures). The server checks the file's first bytes, so only real PNG, JPEG or WebP
-// files are kept; they are stored under DATA_DIR/uploads with a random name and served back with a fixed type.
+// Images (logos and product pictures). The server checks the file's first bytes and decodes it, so only real PNG,
+// JPEG or WebP images are kept; they are re-encoded, stored under DATA_DIR/uploads with a random name and served
+// back with a fixed type.
 import { Controller, Get, Param, Post, Req, Res, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -13,6 +14,7 @@ import { ApiError } from "../common/errors.js";
 import { PrismaService } from "../common/prisma.service.js";
 import { clientIp, CurrentUser, Me, MinRole } from "../auth/roles.js";
 import { config } from "../config.js";
+import { normalizeImage } from "./image.js";
 
 const dir = () => path.join(config.dataDir, "uploads");
 function sniff(b: Buffer): string | null {
@@ -33,11 +35,12 @@ export class UploadsController {
   async upload(@UploadedFile() f: Express.Multer.File | undefined, @CurrentUser() me: Me, @Req() req: Request) {
     if (!f) throw new ApiError(400, "invalid", { fields: [["file", "missing"]] });
     const mime = sniff(f.buffer); if (!mime) throw new ApiError(415, "bad_image");
+    const data = await normalizeImage(f.buffer, mime);
     const id = randomBytes(16).toString("base64url");
-    await fs.promises.writeFile(path.join(dir(), id), f.buffer, { mode: 0o640 });
-    await this.db.upload.create({ data: { id, mime, size: f.size, createdBy: me.id } });
-    await this.audit.log(me.id, "upload", "uploads", id, mime + " " + f.size, clientIp(req));
-    return { id, mime, size: f.size };
+    await fs.promises.writeFile(path.join(dir(), id), data, { mode: 0o640 });
+    await this.db.upload.create({ data: { id, mime, size: data.length, createdBy: me.id } });
+    await this.audit.log(me.id, "upload", "uploads", id, mime + " " + data.length, clientIp(req));
+    return { id, mime, size: data.length };
   }
 
   @Get(":id") @MinRole("public") @ApiOperation({ summary: "An uploaded image" })

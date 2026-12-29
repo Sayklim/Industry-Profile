@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mariadb from "mariadb";
+import sharp from "sharp";
 
 const base = process.argv[2], data = process.argv[3], url = new URL(process.env.TEST_DATABASE_URL);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -61,7 +62,7 @@ try {
   const key = fs.readFileSync(path.join(data, "setup-key.txt"), "utf8").trim(), password = "correct horse battery";
   ok((await req(base, "POST", "setup", { key, username: "admin", name: "Admin", password })).status == 200, "setup");
   ok((await req(base, "POST", "auth/login", { username: "admin", password })).status == 200, "sign in");
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpXqwAAAABJRU5ErkJggg==", "base64");
+  const png = await sharp({ create: { width: 1, height: 1, channels: 3, background: "#2a6" } }).png().toBuffer();
   const form = new FormData(); form.append("file", new Blob([png], { type: "image/png" }), "logo.png");
   const upload = (await req(base, "POST", "uploads", form)).json;
   ok(upload?.id, "upload");

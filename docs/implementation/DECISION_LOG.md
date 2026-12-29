@@ -44,3 +44,8 @@
 - **Selected approach:** HSTS only when `HSTS_MAX_AGE` > 0, without `includeSubDomains` or `preload`. CSP keeps `unsafe-inline`.
 - **Technical justification:** Browsers remember HSTS, so it must be an operator choice. The static Next.js export relies on inline scripts and cannot use per-request nonces.
 - **Consequences:** Removing `unsafe-inline` remains open (build-time hashes are one option).
+
+## D-008 — Image normalization with sharp
+- **Related task:** TASK-011
+- **Selected approach:** `sharp` (already in the lockfile through Next.js), same output format, fixed limits in code. Files with appended content are accepted and the content is dropped, not rejected, because some cameras append data.
+- **Risks:** A second native dependency. The Linux package must be built on Linux x64; sharp's prebuilt binaries need a CPU with x86-64-v2 and a reasonably current glibc (check the target server).

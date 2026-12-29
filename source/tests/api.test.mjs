@@ -1,6 +1,7 @@
 // API checks against a running server: node tests/api.test.mjs http://127.0.0.1:3100 <data dir>
 // The database must be empty of users (fresh install) and hold the 3 seed profiles.
 import fs from "node:fs";
+import sharp from "sharp";
 const BASE = process.argv[2] || "http://127.0.0.1:3100", DATA = process.argv[3] || "/tmp/idxdata";
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
@@ -119,14 +120,25 @@ r = await ed.req("DELETE", "news/" + nid); ok(r.s == 403, "editor cannot delete 
 r = await adm.req("DELETE", "news/" + nid); ok(r.s == 200, "admin deletes news");
 
 // ---- uploads ----
-const png = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010806000000", "hex");
-let fd = new FormData(); fd.append("file", new Blob([png], { type: "image/png" }), "a.png");
-r = await ed.req("POST", "uploads", undefined, { raw: fd }); ok(r.s == 201 || r.s == 200, "editor uploads a PNG"); const up = r.j.id;
-fd = new FormData(); fd.append("file", new Blob(["<svg onload=alert(1)>"], { type: "image/png" }), "x.png");
-r = await ed.req("POST", "uploads", undefined, { raw: fd }); ok(r.s == 415, "non-image refused even with an image name");
-fd = new FormData(); fd.append("file", new Blob([png]), "a.png");
-r = await vw.req("POST", "uploads", undefined, { raw: fd }); ok(r.s == 403, "viewer cannot upload");
-const g = await fetch(BASE + "/api/uploads/" + up); ok(g.status == 200 && g.headers.get("content-type") == "image/png" && g.headers.get("x-content-type-options") == "nosniff", "image served with fixed type");
+const blank = (width, height) => sharp({ create: { width, height, channels: 3, background: "#2a6" } });
+const noise = sharp({ create: { width: 200, height: 200, channels: 3, noise: { type: "gaussian", mean: 128, sigma: 40 } } });
+const png = await noise.clone().png().toBuffer(), jpg = await noise.clone().jpeg().toBuffer(), webp = await noise.clone().webp().toBuffer();
+const send = (who, bytes, type = "image/png") => { const fd = new FormData(); fd.append("file", new Blob([bytes], { type }), "a.png"); return who.req("POST", "uploads", undefined, { raw: fd }); };
+const stored = async id => { const x = await fetch(BASE + "/api/uploads/" + id); return { type: x.headers.get("content-type"), nosniff: x.headers.get("x-content-type-options"), bytes: Buffer.from(await x.arrayBuffer()) }; };
+r = await send(ed, png); ok(r.s == 201 || r.s == 200, "editor uploads a PNG"); const up = r.j.id;
+let g = await stored(up); ok(g.type == "image/png" && g.nosniff == "nosniff" && g.bytes.length == r.j.size, "image served with fixed type and true size");
+for (const [bytes, type] of [[jpg, "image/jpeg"], [webp, "image/webp"]]) {
+  r = await send(ed, bytes, type); g = await stored(r.j.id); ok(r.j.mime == type && (await sharp(g.bytes).metadata()).width == 200, "accepts " + type);
+}
+r = await send(ed, "<svg onload=alert(1)>"); ok(r.s == 415, "non-image refused even with an image name");
+for (const [name, bytes] of [["PNG", png], ["JPEG", jpg], ["WebP", webp]]) { r = await send(ed, bytes.subarray(0, bytes.length >> 1)); ok(r.s == 415 && r.j.error == "bad_image", "truncated " + name + " refused"); }
+r = await send(ed, Buffer.concat([png.subarray(0, 8), Buffer.from("<script>alert(1)</script>")])); ok(r.s == 415, "signature followed by other content refused");
+r = await send(ed, Buffer.concat([png, Buffer.from("<script>alert(1)</script>")])); g = await stored(r.j.id); ok(!g.bytes.includes("<script>"), "content appended to an image is not stored");
+r = await send(ed, await blank(8000, 8000).png().toBuffer()); ok(r.s == 413 && r.j.error == "too_big", "too many pixels refused");
+r = await send(ed, await blank(10001, 2).png().toBuffer()); ok(r.s == 413, "too long a side refused");
+r = await send(ed, await blank(40, 20).withMetadata({ orientation: 6 }).jpeg().toBuffer(), "image/jpeg");
+const meta = await sharp((await stored(r.j.id)).bytes).metadata(); ok(meta.width == 20 && meta.height == 40 && !meta.exif, "rotation applied, camera data removed");
+r = await send(vw, png); ok(r.s == 403, "viewer cannot upload");
 r = await ed.req("PUT", "profiles/" + p1.id, { ...PROFILE, logo: up, rev: 2 }); ok(r.s == 200 && r.j.logo == up, "logo id stored");
 r = await ed.req("PUT", "profiles/" + p1.id, { ...PROFILE, logo: "../../etc/passwd", rev: 3 }); ok(r.s == 200 && !r.j.logo, "bad logo id dropped");
 

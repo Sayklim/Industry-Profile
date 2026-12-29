@@ -65,6 +65,10 @@ Note: the 2027-01-05 heading above was mis-dated; the workstation date for this 
 - npm overrides for effect, mysql2, unzipper and uuid; audit findings 7 to 0. See `DEPENDENCY_REMEDIATION.md`.
 - The web app now imports the ExcelJS browser bundle explicitly.
 
+### TASK-011 — Completed
+- Uploads are decoded and re-encoded (new dependency `sharp`): corrupt or truncated files are refused (415 `bad_image`), images over 10,000 px a side or 50 megapixels are refused (413 `too_big`), metadata and appended content are removed, camera rotation is applied, and animations keep their first frame.
+- The returned `size` is that of the stored file. Images uploaded earlier are not rewritten.
+
 ### TASK-010 — Completed
 - New setting `HSTS_MAX_AGE` (default 0 = off): sends `Strict-Transport-Security` on HTTPS requests only.
 - All responses from the app now send `Permissions-Policy` denying camera, microphone, geolocation, payment and USB.
