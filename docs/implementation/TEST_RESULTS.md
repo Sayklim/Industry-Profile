@@ -102,5 +102,6 @@ Same environment as the TASK-002 completion. Counts are those recorded when each
 | TASK-012 | Build and tests leave the worktree clean | Pass. Package build NOT run (needs Linux x64) |
 | TASK-014 | Smoke test on a hand-assembled package layout; workflow YAML parses; `npm audit --omit=dev` | 5/5; 0 vulnerabilities. Workflow, `make-package.sh`, MySQL 8.4 and Redis steps NOT run |
 | TASK-015 | Response shapes, error shapes, OpenAPI routes (29 before and after) | config 18/18; API 118/118; UI 56/56 |
+| TASK-012 (follow-up) | `make-package.sh` in Git Bash on Windows; smoke test on a copy of the staged folder without `data/` | All steps before `zip` passed; `zip` is not installed, so no archive. Smoke 5/5. Linux build NOT run |
 
 **Not covered anywhere:** real browsers, a real reverse proxy, Redis, MySQL 8, Docker, Plesk, systemd.

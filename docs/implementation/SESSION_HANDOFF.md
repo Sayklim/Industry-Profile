@@ -25,7 +25,9 @@
 - Uploaded images are re-encoded; corrupt or oversized images are refused.
 
 ## Outstanding Problems
-- `make-package.sh` and the CI workflow have never run.
+- The CI workflow has never run, and there is no git remote.
+- `make-package.sh` has not run on Linux. On Windows (Git Bash) it passed every step before `zip`, which is missing,
+  and the staged folder passed the smoke test. `source/release/` holds Windows binaries: do not deploy it.
 - Transitive dependencies of the package are not locked (ARTIFACT_POLICY.md).
 - CSP still allows `unsafe-inline` (D-007).
 - Not tested: real browsers, reverse proxy, Redis, MySQL 8, Docker, Plesk, systemd.
