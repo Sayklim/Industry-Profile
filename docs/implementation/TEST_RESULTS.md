@@ -52,3 +52,25 @@
 - **Skipped or blocked checks:** Application build and database test baseline remain for TASK-002.
 - **Outstanding verification requirements:** Isolated test environment and full build/test baseline.
 - **Overall result:** PASS
+
+## 2026-12-29 — TASK-002 Build and Test Baseline
+
+- **Task ID:** TASK-002
+- **Environment:** Windows; Node 26.15.1; npm 11.14.0; no Docker or MySQL/MariaDB CLI; JSDOM not installed
+- **Test commands:**
+  - `npm run typecheck -w @idx/web`
+  - `npx tsc -p apps/api/tsconfig.json --noEmit`
+  - `npm run build` with build-only `DATABASE_URL=mysql://build:build@127.0.0.1:3306/build`
+- **Scenarios:**
+  - Frontend TypeScript check.
+  - Backend TypeScript check.
+  - Shared/API/Web production build.
+  - Fresh-database API suite preparation.
+  - JSDOM UI suite preparation.
+- **Expected result:** Build/typechecks pass; API/UI suites run against an isolated fresh database.
+- **Actual result:** Frontend typecheck PASS; backend no-output compile PASS; full monorepo build PASS with 15 static routes generated. API/UI suites BLOCKED before execution by unavailable isolated database tooling and missing JSDOM package.
+- **Passed checks:** 3
+- **Failed checks:** 0
+- **Skipped or blocked checks:** 75-check API suite; 56-check JSDOM UI suite; database/seed isolation
+- **Outstanding verification requirements:** Provide Docker or a disposable MySQL/MariaDB service and JSDOM package, then rerun both suites.
+- **Overall result:** BLOCKED — partial baseline evidence exists, mandatory isolated runtime tests remain unverified
